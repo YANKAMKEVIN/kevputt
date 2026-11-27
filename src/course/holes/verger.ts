@@ -1,0 +1,78 @@
+import { hole } from '../build';
+import { bar, circle, dir, ellipse, P, rect, roundRect, rounded } from '../shapes';
+import type { HoleDef } from '../types';
+
+/** Île 1 — Le Verger suspendu : herbe tendre, bacs à sable, premier ruisseau. */
+export const VERGER: HoleDef[] = [
+  hole('verger', {
+    num: 1,
+    name: 'Premier pas',
+    tip: 'Glisse vers l’arrière pour viser, relâche pour frapper.',
+    par: 2,
+    h: 480,
+    green: roundRect(110, 40, 140, 400, 50),
+    tee: P(180, 400),
+    cup: P(180, 100),
+    star: P(228, 250),
+    blocks: [circle(140, 250, 12, 12)],
+  }),
+  hole('verger', {
+    num: 2,
+    name: 'Le Coude du pommier',
+    tip: 'Un rebond bien placé contre la bordure fait gagner un coup.',
+    par: 3,
+    h: 560,
+    green: rounded([P(50, 40), P(320, 40), P(320, 170), P(175, 170), P(175, 520), P(50, 520)], 40, 5),
+    tee: P(112, 480),
+    cup: P(282, 104),
+    star: P(78, 66),
+    blocks: [circle(120, 112, 22, 16)],
+    zones: [{ kind: 'moss', poly: ellipse(112, 300, 40, 26) }],
+  }),
+  hole('verger', {
+    num: 3,
+    name: 'Les Trois Pommes',
+    tip: 'Le sable freine fort : contourne-le ou frappe plus dur.',
+    par: 3,
+    h: 600,
+    green: roundRect(40, 40, 280, 520, 80),
+    tee: P(180, 510),
+    cup: P(180, 92),
+    star: P(76, 200),
+    blocks: [circle(124, 312, 26), circle(236, 312, 26), circle(180, 236, 26), circle(180, 400, 20)],
+    zones: [{ kind: 'sand', poly: ellipse(180, 152, 96, 22) }],
+  }),
+  hole('verger', {
+    num: 4,
+    name: 'Le Ruisseau',
+    tip: 'Passe par le petit pont. Une balle à l’eau coûte un coup.',
+    par: 3,
+    h: 600,
+    green: roundRect(40, 40, 280, 520, 56),
+    tee: P(110, 500),
+    cup: P(110, 108),
+    star: P(290, 150),
+    blocks: [bar(P(214, 262), P(214, 338), 4), bar(P(276, 262), P(276, 338), 4)],
+    zones: [
+      { kind: 'water', poly: [P(20, 268), P(80, 260), P(150, 276), P(210, 266), P(210, 334), P(150, 344), P(80, 330), P(20, 338)] },
+      { kind: 'water', poly: [P(280, 266), P(340, 262), P(340, 336), P(280, 334)] },
+      { kind: 'sand', poly: ellipse(200, 140, 34, 20) },
+    ],
+  }),
+  hole('verger', {
+    num: 5,
+    name: 'La Pente aux cerises',
+    tip: 'La colline pousse vers la droite. Vise plus haut que le trou.',
+    par: 3,
+    h: 620,
+    green: roundRect(40, 40, 280, 540, 64),
+    tee: P(180, 530),
+    cup: P(98, 104),
+    star: P(72, 330),
+    blocks: [circle(236, 124, 20), bar(P(40, 186), P(172, 186), 8)],
+    zones: [
+      { kind: 'slope', poly: rect(40, 200, 280, 240), dir: dir(1, 0.15), strength: 170 },
+      { kind: 'sand', poly: rounded(rect(266, 220, 54, 240), 20) },
+    ],
+  }),
+];

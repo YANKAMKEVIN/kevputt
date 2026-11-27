@@ -1,0 +1,368 @@
+import { Caddie } from '../bot/caddie';
+import { holeById } from '../course/course';
+import { dist, type Vec } from '../core/vec';
+import { AimController, type AimInput } from '../input/aim';
+import { previewPath } from '../physics/sim';
+import type { SimEvent } from '../physics/sim';
+import { Scene, type AimView } from '../render/scene';
+import { h } from '../ui/dom';
+import type { App } from './app';
+import { recordHole } from './progress';
+import { advance, compiledHole, currentCard, currentHole, shoot, startRound, tick, type RoundConfig, type RoundState } from './round';
+import { scoreName } from './scoring';
+
+/** Écran de jeu : boucle, HUD, bannières, fin de trou. */
+export class PlayScreen {
+  readonly root: HTMLElement;
+  readonly state: RoundState;
+  private scene: Scene;
+  private aim: AimController;
+  private canvas: HTMLCanvasElement;
+  private hud: HTMLElement;
+  private layer: HTMLElement;
+  private raf = 0;
+  private last = 0;
+  private sink = 0;
+  private bumperHits: number[] = [];
+  private previewKey = '';
+  private preview: Vec[] = [];
+  private paused = false;
+  private holeEndShown = false;
+  private intro = 0;
+  /** Accélération du temps (tests automatisés). */
+  speed = 1;
+  private caddies = new Map<string, Caddie>();
+  private frames = 0;
+  private fpsT = 0;
+  fps = 60;
+  private disposed = false;
+
+  constructor(
+    private readonly app: App,
+    config: RoundConfig,
+  ) {
+    this.state = startRound(config);
+    this.canvas = h('canvas', { class: 'game', testid: 'game-canvas' });
+    this.hud = h('div', { class: 'hud', testid: 'hud' });
+    this.layer = h('div', { class: 'layer ui' });
+    this.root = h('div', { class: 'layer' }, this.canvas, this.hud, this.layer);
+    this.scene = new Scene(this.canvas);
+    this.scene.maxDpr = app.save.settings.quality === 'basse' ? 1 : app.save.settings.quality === 'haute' ? 2.5 : 2;
+    this.aim = new AimController(this.canvas);
+    this.aim.onShoot = (a) => this.shoot(a);
+    this.aim.onAimStart = () => this.app.audio.unlock();
+  }
+
+  mount(): void {
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+    this.beginHole();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('resize', this.onResize);
+    this.aim.dispose();
+  }
+
+  private onResize = (): void => {
+    this.scene.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+    this.scene.cam.follow(this.state.ball.pos, true);
+  };
+
+  private beginHole(): void {
+    const def = currentHole(this.state);
+    this.scene.setHole(compiledHole(def));
+    this.scene.cam.overview = false;
+    this.sink = 0;
+    this.holeEndShown = false;
+    this.bumperHits = def.bumpers.map(() => 9);
+    this.app.audio.music(def.world);
+    document.body.style.background = this.scene.pal.skyTop;
+    // Survol : on part du trou, on redescend vers le départ.
+    this.scene.cam.follow(def.cup, true);
+    this.scene.cam.follow(this.state.ball.pos);
+    this.aim.pointKeyAimAt(Math.atan2(def.cup.y - def.tee.y, def.cup.x - def.tee.x));
+    this.renderHud();
+    this.showBanner();
+    this.intro = this.app.save.settings.calm ? 0.2 : 1.1;
+  }
+
+  private showBanner(): void {
+    const def = currentHole(this.state);
+    const st = this.state;
+    const multi = st.config.players.length > 1;
+    const player = st.config.players[st.playerIndex]!;
+    const b = h(
+      'div',
+      { class: 'banner', testid: 'banner' },
+      h(
+        'div',
+        { class: 'card' },
+        h('div', { class: 'meta' }, `Trou ${def.num} · Par ${def.par}`),
+        h('h2', {}, def.name),
+        multi ? h('div', { class: 'player-chip', style: 'margin-top:6px' }, h('span', { class: 'dot', style: `background:${player.color}` }), `Au tour de ${player.name}`) : null,
+        h('p', {}, def.tip),
+      ),
+    );
+    this.layer.append(b);
+    // Disparaît tout seul, ou dès que le joueur pose le doigt pour viser.
+    const hide = (): void => {
+      b.classList.add('gone');
+      setTimeout(() => b.remove(), 300);
+      this.canvas.removeEventListener('pointerdown', hide);
+    };
+    this.canvas.addEventListener('pointerdown', hide);
+    setTimeout(hide, this.app.save.settings.calm ? 1600 : 3200);
+  }
+
+  private renderHud(): void {
+    const st = this.state;
+    const def = currentHole(st);
+    const card = currentCard(st);
+    const p = st.config.players[st.playerIndex]!;
+    const multi = st.config.players.length > 1;
+    this.hud.replaceChildren(
+      h('button', { class: 'btn icon', 'aria-label': 'Pause', testid: 'pause', onclick: () => this.pause() }, 'Ⅱ'),
+      h(
+        'div',
+        { class: 'hud-main' },
+        h('div', { class: 'hud-num' }, String(def.num)),
+        h(
+          'div',
+          { class: 'hud-name' },
+          h('b', {}, def.name),
+          multi ? h('span', { class: 'player-chip' }, h('span', { class: 'dot', style: `background:${p.color}` }), p.name) : h('span', {}, `Par ${def.par} · trou ${st.holeIndex + 1}/${st.config.holeIds.length}`),
+        ),
+        h('div', { class: `hud-star${card.star || st.ball.starTaken ? ' on' : ''}`, title: 'Étoile du trou' }, '★'),
+        h('div', { class: 'hud-strokes', testid: 'strokes' }, String(card.strokes), h('small', {}, 'coups')),
+      ),
+      h('button', { class: 'btn icon', 'aria-label': 'Vue d’ensemble', testid: 'overview', onclick: () => this.toggleOverview() }, '◎'),
+    );
+  }
+
+  private toggleOverview(): void {
+    this.scene.cam.overview = !this.scene.cam.overview;
+    this.app.audio.play('click');
+  }
+
+  private shoot(a: AimInput): void {
+    if (this.paused || this.state.phase !== 'aim') return;
+    if (shoot(this.state, a.angle, a.power)) {
+      this.app.audio.play('putt', 0.4 + a.power * 0.6);
+      this.app.audio.vibrate(12, this.app.save.settings.vibration);
+      this.scene.cam.overview = false;
+      this.renderHud();
+    }
+  }
+
+  /** Coup joué par le caddie (tests et démonstration). */
+  botShot(): AimInput | null {
+    if (this.state.phase !== 'aim') return null;
+    const def = currentHole(this.state);
+    let c = this.caddies.get(def.id);
+    if (!c) {
+      c = new Caddie(compiledHole(def));
+      this.caddies.set(def.id, c);
+    }
+    const plan = c.plan({ ...this.state.ball, t: this.state.holeT }, 0.6);
+    return { angle: plan.angle, power: plan.power };
+  }
+
+  private frame = (now: number): void => {
+    if (this.disposed) return;
+    const rawDt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    this.frames++;
+    this.fpsT += rawDt;
+    if (this.fpsT > 1) {
+      this.fps = this.frames / this.fpsT;
+      this.frames = 0;
+      this.fpsT = 0;
+    }
+    if (!this.paused) this.update(rawDt * this.speed);
+    this.draw();
+    this.raf = requestAnimationFrame(this.frame);
+  };
+
+  private update(dt: number): void {
+    const st = this.state;
+    if (this.intro > 0) this.intro -= dt;
+    this.aim.setEnabled(st.phase === 'aim' && !this.paused && this.intro <= 0.5);
+    this.aim.update(dt, false);
+    const res = tick(st, dt);
+    for (const e of res.events) this.onEvent(e);
+    this.bumperHits = this.bumperHits.map((x) => x + dt);
+    if (res.settled === 'water') this.toast('À l’eau ! +1 coup');
+    if (res.settled === 'pickedUp') this.toast('Balle ramassée');
+    if (res.settled) this.renderHud();
+    if (st.phase === 'holed') {
+      this.sink = Math.min(1, this.sink + dt * 2.2);
+      if (this.sink >= 1 && !this.holeEndShown) {
+        this.holeEndShown = true;
+        this.holeEnd();
+      }
+    }
+    if (this.intro <= 0.5 || st.phase !== 'aim') this.scene.cam.follow(st.ball.pos);
+    this.scene.cam.update(dt / Math.max(1, this.speed));
+    this.scene.fx.update(dt);
+  }
+
+  private onEvent(e: SimEvent): void {
+    const a = this.app.audio;
+    const fx = this.scene.fx;
+    switch (e.kind) {
+      case 'wall':
+        a.play('wall', e.force);
+        if (e.force > 0.3) fx.burst(e.at, '#fff8ec', 5, 50 * e.force);
+        break;
+      case 'bumper': {
+        a.play('bumper');
+        fx.ring(e.at, this.scene.pal.bumperTop, 22);
+        const i = currentHole(this.state).bumpers.findIndex((b) => dist(b.c, e.at) < 1);
+        if (i >= 0) this.bumperHits[i] = 0;
+        a.vibrate(15, this.app.save.settings.vibration);
+        break;
+      }
+      case 'portal':
+        a.play('portal');
+        fx.ring(e.from, '#9fe8ff', 20);
+        fx.ring(e.to, '#9fe8ff', 20);
+        break;
+      case 'star':
+        a.play('star');
+        fx.stars(e.at);
+        this.renderHud();
+        break;
+      case 'sink':
+        a.play('sink');
+        fx.confetti(e.at, ['#e5604f', '#f2b544', '#6fa94f', '#8fd3ff', '#fff8ec'], currentCard(this.state).strokes === 1 ? 90 : 36);
+        break;
+      case 'water':
+        a.play('water');
+        fx.splash(e.at);
+        break;
+      case 'lip':
+        a.play('lip');
+        break;
+    }
+  }
+
+  private draw(): void {
+    const st = this.state;
+    const aimIn = this.aim.aim;
+    let aim: AimView | null = null;
+    if (aimIn && st.phase === 'aim') {
+      const guide = this.app.save.settings.guide;
+      if (guide !== 'aucun') {
+        const key = `${aimIn.angle.toFixed(3)}:${aimIn.power.toFixed(3)}:${guide}`;
+        if (key !== this.previewKey) {
+          this.previewKey = key;
+          this.preview = previewPath(compiledHole(currentHole(st)), { ...st.ball, t: st.holeT }, aimIn.angle, aimIn.power, guide === 'long' ? 1.1 : 0.3);
+        }
+      } else this.preview = [];
+      aim = { angle: aimIn.angle, power: aimIn.power, preview: this.preview };
+    }
+    this.scene.draw({
+      t: st.holeT,
+      ball: st.ball.pos,
+      sink: this.sink,
+      starTaken: st.ball.starTaken || currentCard(st).star,
+      aim,
+      bumperHits: this.bumperHits,
+      ballColor: st.config.players[st.playerIndex]!.color,
+      hideBall: false,
+    });
+  }
+
+  private toast(text: string): void {
+    const t = h('div', { class: 'toast', testid: 'toast' }, text);
+    this.layer.append(t);
+    setTimeout(() => t.remove(), 1600);
+  }
+
+  private holeEnd(): void {
+    const st = this.state;
+    const def = currentHole(st);
+    const card = currentCard(st);
+    const out = recordHole(this.app.save.records, def.id, card);
+    this.app.persist();
+    if (out.holeInOne) this.app.audio.play('cheer');
+    const label = card.pickedUp ? 'Balle ramassée' : scoreName(card.strokes, def.par);
+    const next = (): void => {
+      overlay.remove();
+      const r = advance(st);
+      if (r === 'over') this.app.showResults(st);
+      else this.beginHole();
+    };
+    const lines: string[] = [`${card.strokes} coup${card.strokes > 1 ? 's' : ''} · par ${def.par}`];
+    if (out.newBest) lines.push('Nouveau record sur ce trou');
+    if (out.newStar) lines.push('Étoile gagnée ★');
+    const lastPlayer = st.cards.every((c) => c[st.holeIndex]!.done);
+    const lastHole = st.holeIndex + 1 >= st.config.holeIds.length;
+    const btnLabel = !lastPlayer ? `Au tour de ${st.config.players[nextPlayerIndex(st)]!.name}` : lastHole ? 'Voir la carte' : 'Trou suivant';
+    const overlay = h(
+      'div',
+      { class: 'overlay', testid: 'hole-end' },
+      h(
+        'div',
+        { class: 'card' },
+        h('div', { class: 'result-big', testid: 'hole-score' }, label),
+        h('div', { class: 'result-sub' }, ...lines.flatMap((l, i) => (i ? [h('br'), l] : [l]))),
+        h('button', { class: 'btn primary', style: 'width:100%', testid: 'next', onclick: next }, btnLabel),
+      ),
+    );
+    this.layer.append(overlay);
+  }
+
+  pause(): void {
+    if (this.paused) return;
+    this.paused = true;
+    this.app.audio.play('click');
+    const close = (): void => {
+      ov.remove();
+      this.paused = false;
+      this.last = performance.now();
+    };
+    const ov = h(
+      'div',
+      { class: 'overlay', testid: 'pause-menu' },
+      h(
+        'div',
+        { class: 'card stack' },
+        h('h2', { style: 'text-align:center' }, 'Pause'),
+        h('button', { class: 'btn primary', testid: 'resume', onclick: close }, 'Reprendre'),
+        h('button', { class: 'btn', onclick: () => this.app.showSettings(() => undefined, true) }, 'Réglages'),
+        h(
+          'button',
+          {
+            class: 'btn',
+            testid: 'quit',
+            onclick: () => {
+              close();
+              this.app.showTitle();
+            },
+          },
+          'Quitter la partie',
+        ),
+      ),
+    );
+    this.layer.append(ov);
+  }
+
+  get holeName(): string {
+    return holeById(this.state.config.holeIds[this.state.holeIndex]!).name;
+  }
+}
+
+function nextPlayerIndex(st: RoundState): number {
+  const n = st.config.players.length;
+  for (let k = 1; k <= n; k++) {
+    const p = (st.playerIndex + k) % n;
+    if (!st.cards[p]![st.holeIndex]!.done) return p;
+  }
+  return st.playerIndex;
+}

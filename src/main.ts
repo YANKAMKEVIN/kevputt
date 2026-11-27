@@ -1,0 +1,35 @@
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/fredoka/700.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import './ui/styles.css';
+import { App } from './game/app';
+import type { RoundState } from './game/round';
+
+declare global {
+  interface Window {
+    __kevputt: {
+      app: App;
+      round: () => RoundState | null;
+      botShot: () => { angle: number; power: number } | null;
+      setSpeed: (k: number) => void;
+      fps: () => number;
+    };
+  }
+}
+
+const app = new App(document.getElementById('app')!);
+app.showTitle();
+
+// Accroche pour les tests automatisés (lecture seule + caddie).
+window.__kevputt = {
+  app,
+  round: () => app.play?.state ?? null,
+  botShot: () => app.play?.botShot() ?? null,
+  setSpeed: (k) => {
+    if (app.play) app.play.speed = k;
+  },
+  fps: () => app.play?.fps ?? 0,
+};
