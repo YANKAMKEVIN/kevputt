@@ -236,7 +236,7 @@ class PlayViewModel(
         realDt: Double,
     ) {
         if (intro > 0) intro -= dt
-        val canAim = round.phase == Phase.AIM && intro <= INTRO_AIM && _ui.value.holeEnd == null && !finished
+        val canAim = aimable()
         aim.enabled = canAim
         val res = round.tick(dt)
         res.events.forEach(::onSimEvent)
@@ -353,7 +353,11 @@ class PlayViewModel(
 
     private fun resume() {
         _ui.update { it.copy(paused = false) }
+        // La boucle peut rester endormie (mode rapide, balle au repos) : la visée se rouvre ici.
+        refreshHud(aimable())
     }
+
+    private fun aimable() = round.phase == Phase.AIM && intro <= INTRO_AIM && _ui.value.holeEnd == null && !finished
 
     private fun quit() {
         // La partie reste mise de côté au dernier coup joué : « Reprendre » au titre.

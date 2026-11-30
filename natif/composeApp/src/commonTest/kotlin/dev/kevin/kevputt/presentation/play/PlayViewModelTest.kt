@@ -297,6 +297,21 @@ class PlayViewModelTest {
         }
 
     @Test
+    fun `en mode rapide la reprise rouvre la visee sans attendre une image`() =
+        withMain {
+            val env = TestEnv(config = AppConfig(fast = true))
+            val vm = env.hole()
+            vm.run(1.0)
+            assertTrue(vm.until { !vm.isAnimating && vm.ui.value.canAim })
+            vm.onEvent(PlayEvent.BackPressed)
+            assertFalse(vm.ui.value.canAim)
+            vm.onEvent(PlayEvent.BackPressed)
+            assertFalse(vm.ui.value.paused)
+            assertTrue(vm.ui.value.canAim)
+            assertFalse(vm.isAnimating)
+        }
+
+    @Test
     fun `en mode rapide le bandeau est bref et la boucle s'endort`() =
         withMain {
             val env = TestEnv(config = AppConfig(fast = true))
