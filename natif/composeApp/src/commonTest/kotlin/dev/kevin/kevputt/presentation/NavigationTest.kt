@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 
 class NavigationTest {
     @Test
-    fun `la pile ouvre, remplace, revient et repart du titre`() {
+    fun `la pile ouvre remplace revient et repart du titre`() {
         val nav = AppNavigator()
         assertEquals(Route.Title, nav.current)
         assertFalse(nav.back())

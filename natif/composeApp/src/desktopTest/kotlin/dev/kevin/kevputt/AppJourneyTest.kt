@@ -96,7 +96,7 @@ class AppJourneyTest {
     private inline fun <reified T : Any> koin(): T = GlobalContext.get().get()
 
     @Test
-    fun `menus, puis un trou a deux jusqu'a la carte de score`() =
+    fun `menus puis un trou a deux jusqu'a la carte de score`() =
         runComposeUiTest(testTimeout = TEST_TIMEOUT) {
             setContent { TestHost { App() } }
             waitTag("ecran-titre")

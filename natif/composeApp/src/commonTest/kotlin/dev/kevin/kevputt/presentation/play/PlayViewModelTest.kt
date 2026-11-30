@@ -50,7 +50,7 @@ class PlayViewModelTest {
     }
 
     @Test
-    fun `le trou commence par le bandeau, puis la visee s'ouvre`() =
+    fun `le trou commence par le bandeau puis la visee s'ouvre`() =
         withMain {
             val env = TestEnv()
             val vm = env.hole()
@@ -162,7 +162,7 @@ class PlayViewModelTest {
         }
 
     @Test
-    fun `a deux, chacun joue le trou a son tour`() =
+    fun `a deux chacun joue le trou a son tour`() =
         withMain {
             val env = TestEnv()
             env.session.setCount(2)
@@ -214,7 +214,7 @@ class PlayViewModelTest {
         }
 
     @Test
-    fun `la pause arrete le temps, le retour la ferme`() =
+    fun `la pause arrete le temps le retour la ferme`() =
         withMain {
             val env = TestEnv()
             val vm = env.hole()

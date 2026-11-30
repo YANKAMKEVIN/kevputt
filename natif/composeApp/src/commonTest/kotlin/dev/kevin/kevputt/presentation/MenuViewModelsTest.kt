@@ -42,7 +42,7 @@ class MenuViewModelsTest {
     }
 
     @Test
-    fun `le titre suit la partie en cours, les etoiles et le nombre de joueurs`() =
+    fun `le titre suit la partie en cours les etoiles et le nombre de joueurs`() =
         withMain {
             val env = TestEnv()
             val vm = env.title()
@@ -99,7 +99,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `les iles fermees ne se jouent pas, les ouvertes oui`() =
+    fun `les iles fermees ne se jouent pas les ouvertes oui`() =
         withMain {
             val env = TestEnv()
             val vm = IslandsViewModel(env.observe, env.navigator, env.starter)
@@ -132,7 +132,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `une ile terminee ouvre la suivante et montre medailles, etoiles et record`() =
+    fun `une ile terminee ouvre la suivante et montre medailles etoiles et record`() =
         withMain {
             val env = TestEnv()
             val verger = Course.worlds[0]
@@ -328,7 +328,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `seul sous le par, la carte applaudit`() =
+    fun `seul sous le par la carte applaudit`() =
         withMain {
             val env = TestEnv()
             val par = Course.worlds[0].holes.sumOf { it.par }

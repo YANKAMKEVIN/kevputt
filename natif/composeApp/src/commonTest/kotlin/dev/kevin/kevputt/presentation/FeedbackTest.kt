@@ -34,7 +34,7 @@ class FeedbackTest {
     }
 
     @Test
-    fun `chaque evenement a son son, et les vibrations se coupent`() {
+    fun `chaque evenement a son son et les vibrations se coupent`() {
         val env = TestEnv()
         val f = env.feedback
         f.bumper()

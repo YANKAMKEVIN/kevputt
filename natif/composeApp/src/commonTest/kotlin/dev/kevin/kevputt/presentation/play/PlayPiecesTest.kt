@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 
 class PlayPiecesTest {
     @Test
-    fun `la visee tire a l'oppose du doigt, avec zone morte et pleine puissance`() {
+    fun `la visee tire a l'oppose du doigt avec zone morte et pleine puissance`() {
         val aim = AimController()
         assertFalse(aim.down(0.0, 0.0))
         aim.enabled = true
@@ -65,7 +65,7 @@ class PlayPiecesTest {
     }
 
     @Test
-    fun `les effets vivent puis disparaissent, dans un pool borne`() {
+    fun `les effets vivent puis disparaissent dans un pool borne`() {
         val fx = Fx(cap = 30, random = Random(3))
         fx.burst(Vec.ZERO, 0xFF000000)
         fx.ring(Vec.ZERO, 0xFF000000)
