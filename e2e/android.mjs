@@ -20,7 +20,8 @@ try {
   const page = await launch(APK);
   await until(page, 'le jeu démarre', () => document.body.dataset.screen === 'title' && !!document.querySelector('[data-testid=play-grand]'), 30000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  await page.evaluate(() => document.fonts.ready);
+  // Charge la police depuis les fichiers de l'appli (elle n'est téléchargée qu'à son premier usage).
+  await page.evaluate(() => document.fonts.load('20px Fredoka').then(() => document.fonts.ready)).catch(() => {});
   check(await page.evaluate(() => document.fonts.check('20px Fredoka') && [...document.fonts].some((f) => f.family.includes('Fredoka') && f.status === 'loaded')), 'polices embarquées chargées (hors ligne)');
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
   check((await sh('logcat -d -s Capacitor/Console:*')).includes(`KEVPUTT natif prêt v${VERSION}`), `plugin App branché (journal : « natif prêt v${VERSION} »)`);
