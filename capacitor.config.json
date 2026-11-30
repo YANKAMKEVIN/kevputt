@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevputt",
+  "appName": "KEVPUTT",
+  "webDir": "dist",
+  "backgroundColor": "#f7c58c",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#f7c58c",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

@@ -7,6 +7,7 @@ import '@fontsource/nunito/800.css';
 import './ui/styles.css';
 import { App } from './game/app';
 import type { RoundState } from './game/round';
+import { initNatif } from './native/natif';
 
 declare global {
   interface Window {
@@ -33,3 +34,4 @@ window.__kevputt = {
   },
   fps: () => app.play?.fps ?? 0,
 };
+initNatif(app);

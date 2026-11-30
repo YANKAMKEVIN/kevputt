@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : sources de l'icône (le drapeau du premier trou, capture du jeu lui-même : mobile/source-icone.png). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "mobile/source-icone.png",
+    "backgroundCrop": { "left": 290, "top": 395, "width": 420, "height": 420 },
+    "color": "#f7c58c"
+  }
+}
