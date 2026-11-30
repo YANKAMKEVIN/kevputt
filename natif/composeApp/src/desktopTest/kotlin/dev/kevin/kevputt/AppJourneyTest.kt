@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.lifecycle.Lifecycle
@@ -67,6 +66,12 @@ class AppJourneyTest {
 
     private fun ComposeUiTest.gone(tag: String) = waitUntil(timeoutMillis = TIMEOUT) { !exists(tag) }
 
+    /** Joue l'action d'accessibilité « Coup du caddie » du terrain. */
+    private fun ComposeUiTest.caddie() {
+        val action = terrain()[SemanticsActions.CustomActions].first()
+        runOnIdle { action.action() }
+    }
+
     private fun ComposeUiTest.terrain() = onNodeWithTag("terrain").fetchSemanticsNode().config
 
     /** Le caddie ne joue que balle au repos : son action n'existe qu'alors. */
@@ -81,7 +86,7 @@ class AppJourneyTest {
             waitUntil(timeoutMillis = TIMEOUT) { exists("fin-de-trou") || canAim() }
             if (exists("fin-de-trou")) break
             val before = strokes()
-            onNodeWithTag("terrain").performSemanticsAction(SemanticsActions.CustomActions) { it.first().action() }
+            caddie()
             shots++
             waitUntil(timeoutMillis = TIMEOUT) { exists("fin-de-trou") || (canAim() && strokes() != before) }
         }
@@ -154,7 +159,7 @@ class AppJourneyTest {
             onNodeWithTag("grand-parcours").performClick()
             waitTag("terrain")
             waitUntil(timeoutMillis = TIMEOUT) { canAim() }
-            onNodeWithTag("terrain").performSemanticsAction(SemanticsActions.CustomActions) { it.first().action() }
+            caddie()
             waitUntil(timeoutMillis = TIMEOUT) { exists("fin-de-trou") || (canAim() && strokes() != null) }
 
             onNodeWithTag("pause").performClick()

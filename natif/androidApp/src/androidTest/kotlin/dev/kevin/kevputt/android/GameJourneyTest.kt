@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -83,7 +82,7 @@ class GameJourneyTest {
             rule.waitUntil(TIMEOUT) { rule.exists("fin-de-trou") || canAim() }
             if (rule.exists("fin-de-trou")) break
             val before = strokes()
-            rule.onNodeWithTag("terrain").performSemanticsAction(SemanticsActions.CustomActions) { it.first().action() }
+            caddie()
             shots++
             rule.waitUntil(TIMEOUT) { rule.exists("fin-de-trou") || (canAim() && strokes() != before) }
             if (shots == 1) capture("05-apres-un-coup")
@@ -96,6 +95,12 @@ class GameJourneyTest {
         rule.onNodeWithTag("menu").performScrollTo().performClick()
         rule.waitTag("ecran-titre")
         capture("08-retour-titre")
+    }
+
+    /** Joue l'action d'accessibilité « Coup du caddie » du terrain. */
+    private fun caddie() {
+        val action = terrain()[SemanticsActions.CustomActions].first()
+        rule.runOnIdle { action.action() }
     }
 
     private fun terrain() = rule.onNodeWithTag("terrain").fetchSemanticsNode().config
