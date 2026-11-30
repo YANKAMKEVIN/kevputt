@@ -7,7 +7,7 @@
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
  * (APK de debug par défaut : il autorise l'inspection de la WebView par adb)
  */
-import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFps, MIN_FPS, rotate, screenPoint, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
+import { back, check, front, diag, finish, homeAndBack, inForeground, launch, measureFps, MIN_FPS, rotate, screenPoint, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
 
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
 const screen = (page) => page.evaluate(() => document.body.dataset.screen);
@@ -61,8 +61,15 @@ try {
   const fps = await measureFps(page);
   check(fps >= MIN_FPS, `cadence en partie : ${fps.toFixed(0)} images/s (minimum ${MIN_FPS} sur l'émulateur sans carte graphique)`);
 
-  // Bouton retour du téléphone : pause, puis reprise
-  await back();
+  // Bouton retour du téléphone : pause, puis reprise. Si l'écran d'accueil d'Android est passé
+  // devant (émulateur lent), le retour au premier plan a déjà mis la partie en pause, comme il se
+  // doit : on la reprend d'abord pour vérifier que c'est bien le bouton retour qui la met en pause.
+  await front();
+  if (await paused(page)) {
+    await page.evaluate(() => document.querySelector('[data-testid=resume]').click());
+    await until(page, 'reprise avant le test du bouton retour', () => !document.querySelector('[data-testid=pause-menu]'), 8000);
+  }
+  await sh('input keyevent KEYCODE_BACK');
   if (await until(page, 'retour en partie : pause', () => !!document.querySelector('[data-testid=pause-menu]'), 8000)) check(true, "retour en partie : pause (l'appli ne se ferme pas)");
   else await diag('retour en partie');
   await shot('4-pause');
