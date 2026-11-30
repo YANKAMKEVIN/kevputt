@@ -38,17 +38,8 @@ object RoundSnapshotFormat : SaveFormat<RoundSnapshot?> {
         val mode = RoundMode.fromCode(Lenient.string(raw["mode"])) ?: return null
         val holeIds = (raw["holeIds"] as? JsonArray)?.map { Lenient.string(it) ?: return null } ?: return null
         if (holeIds.isEmpty() || holeIds.any { Course.holeOrNull(it) == null }) return null
-        val players =
-            (raw["players"] as? JsonArray)?.mapIndexed { i, p ->
-                val o = p as? JsonObject ?: return null
-                val name = Lenient.string(o["name"])?.take(SaveData.NAME_MAX)?.takeIf { it.isNotBlank() } ?: return null
-                PlayerSetup(name, Round.PLAYER_COLORS.getOrElse(i) { Round.PLAYER_COLORS[0] })
-            } ?: return null
-        if (players.size !in 1..Round.MAX_PLAYERS) return null
-        val cards =
-            (raw["cards"] as? JsonArray)?.map { row ->
-                (row as? JsonArray)?.map { card(it) ?: return null } ?: return null
-            } ?: return null
+        val players = players(raw["players"]) ?: return null
+        val cards = cards(raw["cards"]) ?: return null
         val snap =
             RoundSnapshot(
                 config = RoundConfig(mode, holeIds, players),
@@ -62,6 +53,21 @@ object RoundSnapshotFormat : SaveFormat<RoundSnapshot?> {
             )
         return snap.takeIf { Round.restore(it) != null }
     }
+
+    private fun players(e: JsonElement?): List<PlayerSetup>? {
+        val list =
+            (e as? JsonArray)?.mapIndexed { i, p ->
+                val o = p as? JsonObject ?: return null
+                val name = Lenient.string(o["name"])?.take(SaveData.NAME_MAX)?.takeIf { it.isNotBlank() } ?: return null
+                PlayerSetup(name, Round.PLAYER_COLORS.getOrElse(i) { Round.PLAYER_COLORS[0] })
+            } ?: return null
+        return list.takeIf { it.size in 1..Round.MAX_PLAYERS }
+    }
+
+    private fun cards(e: JsonElement?): List<List<HoleCard>>? =
+        (e as? JsonArray)?.map { row ->
+            (row as? JsonArray)?.map { card(it) ?: return null } ?: return null
+        }
 
     private fun card(e: JsonElement): HoleCard? {
         val o = e as? JsonObject ?: return null

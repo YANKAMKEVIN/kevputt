@@ -79,6 +79,14 @@ class RoundConformanceTest {
             }
         }
         assertEquals(log.size, k)
+        assertFinal(round, rec)
+    }
+
+    /** Cartes, totaux, classement et carnet de fin de partie. */
+    private fun assertFinal(
+        round: Round,
+        rec: Records,
+    ) {
         val (finalRec, record) = Progress.recordRound(rec, round)
         assertEquals(spec["record"].b, record)
         val cards = round.cards()

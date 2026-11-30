@@ -32,7 +32,12 @@ class UseCasesTest {
     private val store = MemoryStore()
     private val save = SaveRepositoryImpl(store) { 42L }
     private val current = CurrentRoundRepositoryImpl(store)
-    private val ids = Course.world(WorldId.VERGER).holes.take(2).map { it.id }
+    private val ids =
+        Course
+            .world(WorldId.VERGER)
+            .holes
+            .take(2)
+            .map { it.id }
 
     private fun round(players: Int = 2) =
         Round(RoundConfig(RoundMode.ILE, ids, List(players) { PlayerSetup("J$it", Round.PLAYER_COLORS[it]) }))

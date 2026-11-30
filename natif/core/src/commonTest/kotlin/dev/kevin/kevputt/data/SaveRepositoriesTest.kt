@@ -44,7 +44,14 @@ class SaveRepositoriesTest {
 
     private fun snapshot(): dev.kevin.kevputt.domain.game.RoundSnapshot {
         val ids = Course.holes.take(3).map { it.id }
-        val r = Round(RoundConfig(RoundMode.ILE, ids, listOf(PlayerSetup("Kev", Round.PLAYER_COLORS[0]), PlayerSetup("Awa", Round.PLAYER_COLORS[1]))))
+        val r =
+            Round(
+                RoundConfig(
+                    RoundMode.ILE,
+                    ids,
+                    listOf(PlayerSetup("Kev", Round.PLAYER_COLORS[0]), PlayerSetup("Awa", Round.PLAYER_COLORS[1])),
+                ),
+            )
         r.playShortShot()
         return assertNotNull(r.snapshot())
     }
@@ -103,6 +110,13 @@ class SaveRepositoriesTest {
         assertNull(mutate(snap, "holeT", JsonPrimitive(-1)))
         assertNull(mutate(snap, "holeIndex", JsonPrimitive(9)))
         val long = mutate(snap, "players", Json.parseToJsonElement("[{\"name\":\"Un nom beaucoup trop long\"},{\"name\":\"B\"}]"))
-        assertEquals("Un nom beauc", long?.config?.players?.first()?.name)
+        assertEquals(
+            "Un nom beauc",
+            long
+                ?.config
+                ?.players
+                ?.first()
+                ?.name,
+        )
     }
 }

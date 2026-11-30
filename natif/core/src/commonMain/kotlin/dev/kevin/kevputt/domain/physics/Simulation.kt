@@ -158,7 +158,8 @@ object Simulation {
         var ay = 0.0
         val zDir = zone?.dir
         val zStrength = zone?.strength
-        if ((kind == SurfaceKind.SLOPE || kind == SurfaceKind.BOOST) && zDir != null && zStrength != null && zStrength != 0.0) {
+        val pushes = kind == SurfaceKind.SLOPE || kind == SurfaceKind.BOOST
+        if (pushes && zDir != null && zStrength != null && zStrength != 0.0) {
             ax += zDir.x * zStrength
             ay += zDir.y * zStrength
         }

@@ -107,7 +107,16 @@ class RoundTest {
         assertNull(Round.restore(snap.copy(playerIndex = -1)))
         assertNull(Round.restore(snap.copy(cards = snap.cards.take(1))))
         assertNull(Round.restore(snap.copy(cards = snap.cards.map { it.take(1) })))
-        val doneCards = snap.cards.mapIndexed { p, row -> if (p == 0) row.mapIndexed { h, c -> if (h == 0) c.copy(done = true) else c } else row }
+        val doneCards =
+            snap.cards.mapIndexed { p, row ->
+                if (p ==
+                    0
+                ) {
+                    row.mapIndexed { h, c -> if (h == 0) c.copy(done = true) else c }
+                } else {
+                    row
+                }
+            }
         assertNull(Round.restore(snap.copy(cards = doneCards)))
         assertNull(Round.restore(snap.copy(config = snap.config.copy(holeIds = listOf("inconnu")))))
         assertEquals(Vec(0.0, 0.0), Vec.ZERO)
@@ -140,16 +149,40 @@ class RoundTest {
     fun recordsDeTrou() {
         val id = verger[0]
         val base = Records()
-        val (r0, o0) = Progress.recordHole(base, id, dev.kevin.kevputt.domain.game.HoleCard(3, done = false))
+        val (r0, o0) =
+            Progress.recordHole(
+                base,
+                id,
+                dev.kevin.kevputt.domain.game
+                    .HoleCard(3, done = false),
+            )
         assertEquals(3, r0.shots)
         assertFalse(o0.newBest)
-        val (r1, o1) = Progress.recordHole(base, id, dev.kevin.kevputt.domain.game.HoleCard(1, star = true, done = true))
+        val (r1, o1) =
+            Progress.recordHole(
+                base,
+                id,
+                dev.kevin.kevputt.domain.game
+                    .HoleCard(1, star = true, done = true),
+            )
         assertTrue(o1.newBest && o1.newStar && o1.holeInOne)
         assertEquals(1, r1.holesInOne)
-        val (r2, o2) = Progress.recordHole(r1, id, dev.kevin.kevputt.domain.game.HoleCard(2, star = true, done = true))
+        val (r2, o2) =
+            Progress.recordHole(
+                r1,
+                id,
+                dev.kevin.kevputt.domain.game
+                    .HoleCard(2, star = true, done = true),
+            )
         assertFalse(o2.newBest || o2.newStar || o2.holeInOne)
         assertEquals(1, r2.best[id])
-        val (r3, o3) = Progress.recordHole(base, id, dev.kevin.kevputt.domain.game.HoleCard(7, pickedUp = true, done = true))
+        val (r3, o3) =
+            Progress.recordHole(
+                base,
+                id,
+                dev.kevin.kevputt.domain.game
+                    .HoleCard(7, pickedUp = true, done = true),
+            )
         assertFalse(o3.newBest)
         assertEquals(7, r3.best[id])
         assertNull(Progress.roundKey(RoundConfig(RoundMode.TROU, listOf(id), players(1))))

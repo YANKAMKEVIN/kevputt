@@ -90,17 +90,19 @@ fun TitleScreenContent(
         Canvas(Modifier.fillMaxSize().clearAndSetSemantics {}) { Thumbs.drawTitle(this, if (animate) t.toDouble() else 0.0) }
         // Le menu reste en bas, le logo en haut ; sur un petit écran (ou en paysage), tout défile.
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+            val logoSize = (maxWidth.value * LOGO_VW).coerceIn(LOGO_MIN, LOGO_MAX)
+            val minHeight = maxHeight
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
+                    .heightIn(min = minHeight)
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.xl, vertical = Spacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Logo(
-                    (maxWidth.value * LOGO_VW).coerceIn(LOGO_MIN, LOGO_MAX),
+                    logoSize,
                     Modifier.padding(top = Spacing.xl, bottom = Spacing.xxxl).graphicsLayer {
                         translationY =
                             if (animate) float * density else 0f
