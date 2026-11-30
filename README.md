@@ -24,6 +24,31 @@ Modes : **Grand Parcours** (18 trous), **une île** (4 ou 5 trous), **un trou is
 
 Le **carnet** garde les records par trou (médailles or/argent/bronze), les étoiles, les trous en un et la meilleure carte de chaque parcours. Les îles s'ouvrent une à une.
 
+## L'appli Android
+
+**Installer sur le téléphone :** ouvrir https://github.com/yankamkevin/kevputt/releases/latest/download/kevputt.apk depuis le téléphone, puis ouvrir le fichier téléchargé et autoriser l'installation.
+
+- Plein écran (barres système masquées, un glissement depuis le bord les fait revenir), écran toujours allumé, portrait comme paysage.
+- Bouton retour du téléphone : pause en plein coup, puis reprise ; titre depuis les menus et la carte de score ; sortie depuis le titre. Passer à une autre appli met la partie en pause.
+- Tout est embarqué (polices, sons synthétisés, décors dessinés) : l'appli marche hors ligne.
+- Icône et écran de démarrage tirés d'une capture du premier trou (`mobile/source-icone.png`, `npm run mobile:icones`).
+
+| Fichier | Rôle |
+|---|---|
+| `capacitor.config.json`, `android/` | projet Android (Capacitor) ; `MainActivity.java` : plein écran et touche retour |
+| `src/native/` | bouton retour et mise en arrière-plan dans l'appli |
+| `mobile/` | icônes, contrôle du jeu construit (rien chargé depuis Internet), clé de signature |
+| `e2e/android.mjs` | parcours complet sur un vrai Android (émulateur de la CI ou téléphone en USB) |
+| `.github/workflows/android.yml` | construit l'APK, le joue sur émulateur, le publie à chaque fusion dans `main` |
+
+Signature : avec les secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD` (créés par `bash mobile/creer-cle.sh`, la même clé pour tous les jeux), chaque nouvel APK s'installe par-dessus le précédent ; sans eux, l'APK est signé avec une clé de debug jetable.
+
+```bash
+npm run mobile:sync   # construit le jeu et le copie dans le projet Android
+npm run mobile:apk    # APK de sortie (Android SDK requis)
+npm run mobile:test   # parcours sur un téléphone branché en USB ou un émulateur
+```
+
 ## Technique
 
 - TypeScript strict, Vite, aucun moteur de jeu : rendu Canvas 2D, son 100 % synthétisé (Web Audio).

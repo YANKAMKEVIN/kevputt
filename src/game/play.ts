@@ -27,6 +27,7 @@ export class PlayScreen {
   private previewKey = '';
   private preview: Vec[] = [];
   private paused = false;
+  private closePause: (() => void) | null = null;
   private holeEndShown = false;
   private intro = 0;
   /** Accélération du temps (tests automatisés). */
@@ -318,15 +319,27 @@ export class PlayScreen {
     this.layer.append(overlay);
   }
 
+  /** État lu par le bouton retour de l'appli Android. */
+  status(): { paused: boolean; finished: boolean } {
+    return { paused: this.paused, finished: this.state.phase === 'over' };
+  }
+
+  /** Reprise depuis le menu de pause (bouton « Reprendre » ou bouton retour du téléphone). */
+  resumePlay(): void {
+    this.closePause?.();
+  }
+
   pause(): void {
-    if (this.paused) return;
+    if (this.paused || this.disposed) return;
     this.paused = true;
     this.app.audio.play('click');
     const close = (): void => {
       ov.remove();
+      this.closePause = null;
       this.paused = false;
       this.last = performance.now();
     };
+    this.closePause = close;
     const ov = h(
       'div',
       { class: 'overlay', testid: 'pause-menu' },
