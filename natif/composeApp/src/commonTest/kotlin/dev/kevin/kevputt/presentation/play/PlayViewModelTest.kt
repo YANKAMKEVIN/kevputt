@@ -145,7 +145,7 @@ class PlayViewModelTest {
                     .value.records.best[first.id],
             )
             assertTrue("trou" in env.sounds.names || vm.round.card.pickedUp)
-            assertFalse(vm.isAnimating)
+            assertTrue(vm.until { !vm.isAnimating }) // confettis et message retombent, puis la boucle dort
 
             vm.onEvent(PlayEvent.NextClicked)
             val results = assertIs<Route.Results>(env.navigator.current)
