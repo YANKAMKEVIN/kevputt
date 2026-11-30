@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ciel doré du jeu (fond de l'écran titre). -->
+    <color name="kev_fond">#F7C58C</color>
+    <color name="ic_launcher_background">#F7C58C</color>
+</resources>
