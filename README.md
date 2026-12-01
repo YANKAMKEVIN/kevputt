@@ -13,6 +13,8 @@ Un mini-golf original en papier découpé, jouable dans le navigateur, sur tél�
 
 ## Jouer
 
+À l'accueil, **un seul gros bouton** reprend le parcours là où tu en es (« Trou 1 », puis « Trou 2 »…). Le tout premier coup est guidé : la balle et le trou restent éclairés, une main montre le geste, puis elle ne revient plus. Chaque fin de trou nomme la performance et annonce ce qui t'attend (île à ouvrir, étoile à cueillir).
+
 - **Toucher / souris** : pose le doigt n'importe où, tire vers l'arrière comme une fronde, relâche. Plus tu tires, plus tu frappes fort. Les pointillés montrent la trajectoire jusqu'au premier rebond.
 - **Clavier** : ← → pour viser, ↑ ↓ pour doser, Espace pour frapper.
 - **◎** : vue d'ensemble du trou. **Ⅱ** : pause.
@@ -38,6 +40,7 @@ Le **carnet** garde les records par trou (médailles or/argent/bronze), les éto
 | `capacitor.config.json`, `android/` | projet Android (Capacitor) ; `MainActivity.java` : plein écran et touche retour |
 | `src/native/` | bouton retour et mise en arrière-plan dans l'appli |
 | `mobile/` | icônes, contrôle du jeu construit (rien chargé depuis Internet), clé de signature |
+| `e2e/grille.mjs` | grille de qualité mobile : gros bouton à 75 % de la hauteur, premier coup guidé en moins de 10 s, cibles ≥ 44 px, contrastes ≥ 4,5:1 |
 | `e2e/android.mjs` | parcours complet sur un vrai Android (émulateur de la CI ou téléphone en USB) |
 | `.github/workflows/android.yml` | construit l'APK, le joue sur émulateur, le publie à chaque fusion dans `main` |
 

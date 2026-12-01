@@ -51,6 +51,11 @@ export class AimController {
     }
   }
 
+  /** Un doigt est posé (visée en cours ou simple toucher). */
+  get dragging(): boolean {
+    return this.pointerId !== null;
+  }
+
   /** Oriente la visée clavier vers un point (début de trou). */
   pointKeyAimAt(angle: number): void {
     this.keyAim.angle = angle;

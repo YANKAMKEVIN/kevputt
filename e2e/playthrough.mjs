@@ -132,7 +132,7 @@ async function main() {
     }
   }
   await waitScreen(page, 'results');
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1900); // la carte arrive en file, un élément toutes les 300 ms
   await shot(page, '11_carte_de_score');
   const final = await page.locator('[data-testid=final-score]').textContent();
   log('résultat :', final);
