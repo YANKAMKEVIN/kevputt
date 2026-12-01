@@ -1,6 +1,7 @@
 import type { App } from '../../game/app';
 import { starCount } from '../../save/save';
 import { HOLES } from '../../course/course';
+import { mainAction } from '../../game/guide';
 import { h } from '../dom';
 import { titleArt } from '../thumbs';
 
@@ -20,6 +21,7 @@ export function titleScreen(app: App): { el: HTMLElement; dispose: () => void } 
     fn();
   };
   const stars = starCount(app.save.records);
+  const main = mainAction(app.save.records);
   const el = h(
     'div',
     { class: 'layer' },
@@ -28,18 +30,24 @@ export function titleScreen(app: App): { el: HTMLElement; dispose: () => void } 
       'div',
       { class: 'screen title' },
       h('div', { class: 'logo' }, h('h1', {}, 'KEVPUTT'), h('p', {}, 'le golf des îles suspendues')),
+      h('button', { class: 'btn icon title-gear', 'aria-label': 'Réglages', testid: 'settings', onclick: go(() => app.showSettings(() => app.showTitle())) }, '⚙'),
       h(
         'div',
-        { class: 'menu' },
-        h('button', { class: 'btn primary', testid: 'play-grand', onclick: go(() => app.startGrand()) }, '⛳ Grand Parcours · 18 trous'),
-        h('button', { class: 'btn gold', testid: 'islands', onclick: go(() => app.showIslands()) }, 'Les îles'),
+        { class: 'title-main' },
         h(
-          'div',
-          { class: 'row' },
-          h('button', { class: 'btn', testid: 'players', onclick: go(() => app.showPlayers()) }, `Joueurs · ${app.playerCount}`),
-          h('button', { class: 'btn', testid: 'carnet', onclick: go(() => app.showCarnet()) }, 'Carnet'),
+          'button',
+          { class: 'btn primary hero', testid: 'principal', onclick: go(() => app.startRound(main.mode, main.holeIds)) },
+          h('span', { class: 'hero-label' }, `▶ ${main.label}`),
+          h('small', {}, main.sub),
         ),
-        h('button', { class: 'btn ghost small', testid: 'settings', onclick: go(() => app.showSettings(() => app.showTitle())) }, 'Réglages'),
+      ),
+      h(
+        'div',
+        { class: 'title-more' },
+        h('button', { class: 'btn compact', testid: 'play-grand', 'aria-label': 'Grand Parcours, 18 trous', onclick: go(() => app.startGrand()) }, '18 trous'),
+        h('button', { class: 'btn compact', testid: 'islands', onclick: go(() => app.showIslands()) }, 'Îles'),
+        h('button', { class: 'btn compact', testid: 'players', 'aria-label': `Joueurs : ${app.playerCount}`, onclick: go(() => app.showPlayers()) }, `Joueurs · ${app.playerCount}`),
+        h('button', { class: 'btn compact', testid: 'carnet', onclick: go(() => app.showCarnet()) }, 'Carnet'),
       ),
       h('div', { class: 'footnote' }, `★ ${stars}/${HOLES.length} étoiles · ${app.save.records.rounds} partie${app.save.records.rounds > 1 ? 's' : ''}`),
     ),

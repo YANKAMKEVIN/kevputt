@@ -7,9 +7,10 @@ import type { SimEvent } from '../physics/sim';
 import { Scene, type AimView } from '../render/scene';
 import { h } from '../ui/dom';
 import type { App } from './app';
+import { HAND_PATH, needsGuide } from './guide';
+import { holeLine, holeNext, holeTitle } from './praise';
 import { recordHole } from './progress';
 import { advance, compiledHole, currentCard, currentHole, shoot, startRound, tick, type RoundConfig, type RoundState } from './round';
-import { scoreName } from './scoring';
 
 /** Écran de jeu : boucle, HUD, bannières, fin de trou. */
 export class PlayScreen {
@@ -37,6 +38,9 @@ export class PlayScreen {
   private fpsT = 0;
   fps = 60;
   private disposed = false;
+  /** Premier coup guidé : voile, main fantôme et consigne. */
+  private coach: HTMLElement | null = null;
+  private coachKey = '';
 
   constructor(
     private readonly app: App,
@@ -138,7 +142,7 @@ export class PlayScreen {
           h('b', {}, def.name),
           multi ? h('span', { class: 'player-chip' }, h('span', { class: 'dot', style: `background:${p.color}` }), p.name) : h('span', {}, `Par ${def.par} · trou ${st.holeIndex + 1}/${st.config.holeIds.length}`),
         ),
-        h('div', { class: `hud-star${card.star || st.ball.starTaken ? ' on' : ''}`, title: 'Étoile du trou' }, '★'),
+        h('div', { class: `hud-star${card.star || st.ball.starTaken ? ' on' : ''}`, title: 'Étoile du trou' }, card.star || st.ball.starTaken ? '★' : '☆'),
         h('div', { class: 'hud-strokes', testid: 'strokes' }, String(card.strokes), h('small', {}, 'coups')),
       ),
       h('button', { class: 'btn icon', 'aria-label': 'Vue d’ensemble', testid: 'overview', onclick: () => this.toggleOverview() }, '◎'),
@@ -157,7 +161,51 @@ export class PlayScreen {
       this.app.audio.vibrate(12, this.app.save.settings.vibration);
       this.scene.cam.overview = false;
       this.renderHud();
+      // Le premier coup est joué : le guidage a rempli son rôle, il ne reviendra plus.
+      if (!this.app.save.tutorialSeen) {
+        this.app.save.tutorialSeen = true;
+        this.app.persist();
+      }
     }
+  }
+
+  /** Montre le geste du premier coup tant que le joueur n'a pas le doigt posé ; suit la balle à l'écran. */
+  private updateCoach(): void {
+    const st = this.state;
+    const want = !this.paused && this.aim.enabled && !this.aim.dragging && !this.aim.aim && needsGuide(this.app.save.tutorialSeen, st);
+    if (!want) {
+      this.coach?.classList.remove('on');
+      return;
+    }
+    if (!this.coach) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 64 64');
+      svg.setAttribute('class', 'coach-hand');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.dataset.testid = 'main-guide';
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', HAND_PATH);
+      svg.append(path);
+      this.coach = h('div', { class: 'coach', testid: 'coach' }, h('div', { class: 'coach-veil' }), svg, h('div', { class: 'coach-note' }, 'Tire en arrière, puis lâche'));
+      this.layer.prepend(this.coach);
+    }
+    const def = currentHole(st);
+    const b = this.scene.cam.toScreen(st.ball.pos);
+    const c = this.scene.cam.toScreen(def.cup);
+    const d = Math.hypot(b.x - c.x, b.y - c.y) || 1;
+    const key = `${Math.round(b.x)},${Math.round(b.y)},${Math.round(c.x)},${Math.round(c.y)}`;
+    if (key !== this.coachKey) {
+      this.coachKey = key;
+      const s = this.coach.style;
+      s.setProperty('--bx', `${Math.round(b.x)}px`);
+      s.setProperty('--by', `${Math.round(b.y)}px`);
+      s.setProperty('--cx', `${Math.round(c.x)}px`);
+      s.setProperty('--cy', `${Math.round(c.y)}px`);
+      // La main part de la balle et recule à l'opposé du trou.
+      s.setProperty('--dx', `${Math.round(((b.x - c.x) / d) * 96)}px`);
+      s.setProperty('--dy', `${Math.round(((b.y - c.y) / d) * 96)}px`);
+    }
+    this.coach.classList.add('on');
   }
 
   /** Coup joué par le caddie (tests et démonstration). */
@@ -210,6 +258,7 @@ export class PlayScreen {
     if (this.intro <= 0.5 || st.phase !== 'aim') this.scene.cam.follow(st.ball.pos);
     this.scene.cam.update(dt / Math.max(1, this.speed));
     this.scene.fx.update(dt);
+    this.updateCoach();
   }
 
   private onEvent(e: SimEvent): void {
@@ -292,28 +341,32 @@ export class PlayScreen {
     const out = recordHole(this.app.save.records, def.id, card);
     this.app.persist();
     if (out.holeInOne) this.app.audio.play('cheer');
-    const label = card.pickedUp ? 'Balle ramassée' : scoreName(card.strokes, def.par);
     const next = (): void => {
       overlay.remove();
       const r = advance(st);
       if (r === 'over') this.app.showResults(st);
       else this.beginHole();
     };
-    const lines: string[] = [`${card.strokes} coup${card.strokes > 1 ? 's' : ''} · par ${def.par}`];
-    if (out.newBest) lines.push('Nouveau record sur ce trou');
-    if (out.newStar) lines.push('Étoile gagnée ★');
+    const gains: string[] = [];
+    if (out.newBest) gains.push('Nouveau record sur ce trou');
+    if (out.newStar) gains.push('Étoile gagnée ★');
     const lastPlayer = st.cards.every((c) => c[st.holeIndex]!.done);
     const lastHole = st.holeIndex + 1 >= st.config.holeIds.length;
     const btnLabel = !lastPlayer ? `Au tour de ${st.config.players[nextPlayerIndex(st)]!.name}` : lastHole ? 'Voir la carte' : 'Trou suivant';
+    // Les éléments arrivent en file ; ce qui attend le joueur vient en dernier.
+    let i = 0;
+    const line = (cls: string, text: string, testid?: string): HTMLElement => h('div', { class: `in ${cls}`, style: `--i:${i++}`, testid }, text);
     const overlay = h(
       'div',
-      { class: 'overlay', testid: 'hole-end' },
+      { class: 'overlay end', testid: 'hole-end' },
       h(
         'div',
-        { class: 'card' },
-        h('div', { class: 'result-big', testid: 'hole-score' }, label),
-        h('div', { class: 'result-sub' }, ...lines.flatMap((l, i) => (i ? [h('br'), l] : [l]))),
-        h('button', { class: 'btn primary', style: 'width:100%', testid: 'next', onclick: next }, btnLabel),
+        { class: `card file${this.app.save.settings.calm ? ' calm' : ''}` },
+        line('result-big', holeTitle(card, def.par, def.num + this.app.save.records.shots), 'hole-score'),
+        line('perf', holeLine(card, def.par), 'exploit'),
+        ...gains.map((g) => line('gain', g)),
+        line('suite', holeNext(this.app.save.records, def, card, out), 'suite'),
+        h('button', { class: 'btn primary', testid: 'next', onclick: next }, btnLabel),
       ),
     );
     this.layer.append(overlay);

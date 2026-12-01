@@ -5,6 +5,11 @@
   --paper-2: #f6ead4;
   --paper-edge: #e2cfae;
   --accent: #e5604f;
+  /* Couleur d'action unique (texte blanc lisible à 4,5:1) et sa version « encre » sur le papier. */
+  --action: #c8442f;
+  --action-edge: #8f2e1e;
+  --accent-ink: #b93c28;
+  --good-ink: #1c7143;
   --accent-2: #f2b544;
   --leaf: #6fa94f;
   --night: #1c2450;
@@ -50,11 +55,10 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--paper-edge), 0 4px 8px rgba(60, 35, 20, 0.16); }
-.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 0 #b4402f, 0 8px 18px rgba(180, 64, 47, 0.35); }
-.btn.primary:active { box-shadow: 0 1px 0 #b4402f; }
-.btn.gold { background: var(--accent-2); color: var(--ink); box-shadow: 0 4px 0 #c48a1a, 0 8px 18px rgba(196, 138, 26, 0.3); }
+.btn.primary { background: var(--action); color: #fff; font-weight: 700; min-height: 52px; text-shadow: 0 1px 0 var(--action-edge); box-shadow: 0 4px 0 var(--action-edge), 0 8px 18px rgba(143, 46, 30, 0.35); }
+.btn.primary:active { box-shadow: 0 1px 0 var(--action-edge); }
 .btn.ghost { background: rgba(255, 248, 236, 0.75); }
-.btn.small { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.btn.small { min-height: 44px; padding: 8px 14px; font-size: 15px; }
 .btn.icon { width: 46px; min-height: 46px; padding: 0; border-radius: 50%; font-size: 20px; }
 .btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 .btn[disabled] { opacity: 0.45; pointer-events: none; }
@@ -81,9 +85,21 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
   letter-spacing: 0.02em;
 }
 .logo p { margin: 10px 0 0; font: 600 17px 'Fredoka'; color: #7a3d2c; background: rgba(255, 248, 236, 0.85); display: inline-block; padding: 4px 14px; border-radius: 99px; }
-.menu { display: grid; gap: 12px; width: 100%; max-width: 420px; }
-.menu .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.footnote { font-size: 13px; color: var(--ink-soft); text-align: center; margin-top: 10px; background: rgba(255,248,236,0.7); padding: 4px 10px; border-radius: 99px; }
+.title-gear { position: absolute; top: calc(12px + var(--safe-top)); right: 12px; }
+/* Un seul gros bouton, centré vers 75 % de la hauteur ; le reste tient sur une ligne discrète. */
+.title-main { width: 100%; max-width: 420px; display: grid; }
+.btn.hero { flex-direction: column; gap: 2px; min-height: 68px; padding: 10px 20px; border-radius: 18px; animation: heroIn 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
+.hero-label { font-size: 26px; line-height: 1.1; }
+.btn.hero small { font: 700 14px 'Nunito'; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@keyframes heroIn { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.title-more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 420px; margin-top: 14px; }
+.btn.compact { min-height: 46px; padding: 6px 4px; font-size: 14px; border-radius: 12px; white-space: nowrap; background: rgba(255, 248, 236, 0.92); }
+.footnote { font-size: 13px; color: var(--ink); text-align: center; margin-top: 10px; background: rgba(255,248,236,0.85); padding: 4px 10px; border-radius: 99px; }
+@media (min-height: 540px) and (orientation: portrait) {
+  .title-main { position: absolute; left: 50%; top: 75.5%; transform: translate(-50%, -50%); width: calc(100% - 32px); }
+  .title-more { position: absolute; left: 50%; transform: translateX(-50%); top: calc(75.5% + 34px + 14px); width: calc(100% - 32px); margin: 0; }
+  .title .footnote { position: absolute; left: 50%; transform: translateX(-50%); top: calc(75.5% + 34px + 14px + 46px + 8px); margin: 0; white-space: nowrap; }
+}
 
 .topbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 520px; margin-bottom: 4px; }
 .topbar h2 { font-size: 26px; flex: 1; color: var(--ink); }
@@ -100,10 +116,11 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
 .hole-btn { min-height: 58px; padding: 6px 2px; flex-direction: column; gap: 2px; font-size: 18px; }
 .hole-btn small { font: 700 11px 'Nunito'; color: var(--ink-soft); }
 .medal { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.medal.or { background: #f2b544; box-shadow: 0 0 0 2px #fff3c4; }
-.medal.argent { background: #b9c2cc; }
-.medal.bronze { background: #c98a5a; }
-.lock { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(43, 34, 51, 0.45); color: #fff; font: 600 18px 'Fredoka'; text-align: center; padding: 10px; }
+/* Trois formes en plus des trois teintes : disque cerclé (or), disque plein (argent), losange (bronze). */
+.medal.or { background: #f2b544; width: 8px; height: 8px; border: 2px solid #7a5200; box-sizing: content-box; vertical-align: -1px; }
+.medal.argent { background: #8f9aa6; }
+.medal.bronze { background: #b06f3c; border-radius: 2px; transform: rotate(45deg) scale(0.85); }
+.lock { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(43, 34, 51, 0.78); color: #fff; font: 600 18px 'Fredoka'; text-align: center; padding: 10px; }
 .island-actions { display: flex; gap: 10px; margin-top: 12px; }
 .island-actions .btn { flex: 1; }
 
@@ -111,14 +128,14 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
 .hud { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 640px; padding: calc(8px + var(--safe-top)) 10px 0; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud-main { flex: 1; display: flex; align-items: center; gap: 10px; background: rgba(255, 248, 236, 0.94); border-radius: 16px; padding: 6px 12px; box-shadow: 0 3px 0 var(--paper-edge), 0 6px 14px rgba(0,0,0,0.12); min-width: 0; }
-.hud-num { font: 700 24px 'Fredoka'; color: var(--accent); min-width: 30px; text-align: center; }
+.hud-num { font: 700 24px 'Fredoka'; color: var(--accent-ink); min-width: 30px; text-align: center; }
 .hud-name { flex: 1; min-width: 0; }
 .hud-name b { font: 600 15px 'Fredoka'; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-name span { font-size: 12px; color: var(--ink-soft); }
 .hud-strokes { text-align: center; font: 700 22px 'Fredoka'; line-height: 1; }
 .hud-strokes small { display: block; font: 700 10px 'Nunito'; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
-.hud-star { font-size: 18px; opacity: 0.25; transition: opacity 0.3s; }
-.hud-star.on { opacity: 1; animation: pop 0.4s ease; }
+.hud-star { font-size: 18px; color: var(--ink-soft); }
+.hud-star.on { color: #b5770a; animation: pop 0.4s ease; }
 .player-chip { display: inline-flex; align-items: center; gap: 6px; font: 600 13px 'Fredoka'; }
 .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
 .hint { position: absolute; left: 50%; bottom: calc(18px + var(--safe-bottom)); transform: translateX(-50%); background: rgba(43, 34, 51, 0.78); color: #fff; padding: 8px 16px; border-radius: 99px; font: 600 14px 'Fredoka'; pointer-events: none; white-space: nowrap; transition: opacity 0.3s; }
@@ -128,35 +145,66 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
 .banner.gone { opacity: 0; }
 .banner .card { animation: pop 0.45s ease both; }
 .banner h2 { font-size: 24px; }
-.banner .meta { font: 600 15px 'Fredoka'; color: var(--accent); }
+.banner .meta { font: 600 15px 'Fredoka'; color: var(--accent-ink); }
 .banner p { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
 
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(43, 34, 51, 0.35); padding: 16px; animation: fadeIn 0.2s ease both; touch-action: pan-y; overflow-y: auto; }
 .overlay .card { width: min(100%, 440px); }
-.result-big { font: 700 42px 'Fredoka'; text-align: center; color: var(--accent); animation: pop 0.5s ease both; }
+.result-big { font: 700 42px 'Fredoka'; text-align: center; color: var(--accent-ink); animation: pop 0.5s ease both; line-height: 1.1; }
 .result-sub { text-align: center; color: var(--ink-soft); margin: 4px 0 14px; font-size: 16px; }
 .stack { display: grid; gap: 10px; }
+/* Fin de trou : la fenêtre s'ouvre par-dessus le parcours, son bouton tombe vers 75 % de la hauteur. */
+.overlay.end { place-items: end center; padding-bottom: max(16px, calc(24.5dvh - 44px)); }
+.overlay.end .card { padding-bottom: 18px; }
+.overlay.end .btn.primary { width: 100%; min-height: 52px; }
+/* Les éléments arrivent en file, un toutes les 300 ms ; ce qui attend le joueur vient en dernier. */
+.file > .in { animation: fileIn 0.36s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: calc(var(--i, 0) * 0.3s); }
+.file.calm > .in { animation: none; }
+@keyframes fileIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+.perf { text-align: center; color: var(--ink); font-weight: 700; margin: 6px 0 4px; font-size: 16px; }
+.gain { text-align: center; color: var(--good-ink); font-weight: 800; font-size: 15px; margin: 2px 0; }
+.file .sc-scroll { margin-top: 8px; }
+.suite { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 8px 0 14px; padding-top: 8px; border-top: 1px dashed var(--paper-edge); }
+
+/* Premier coup guidé : la balle reste éclairée, le reste s'assombrit, une main montre le geste. */
+.coach { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.coach.on { opacity: 1; }
+.coach-veil { position: absolute; inset: 0; background: rgba(28, 20, 40, 0.5);
+  -webkit-mask-image: radial-gradient(circle at var(--bx) var(--by), transparent 46px, #000 110px), radial-gradient(circle at var(--cx) var(--cy), transparent 34px, #000 84px);
+  mask-image: radial-gradient(circle at var(--bx) var(--by), transparent 46px, #000 110px), radial-gradient(circle at var(--cx) var(--cy), transparent 34px, #000 84px);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.coach-hand { position: absolute; left: var(--bx); top: var(--by); width: 64px; height: 64px; margin: -6px 0 0 -29px; fill: #fff8ec; stroke: #2b2233; stroke-width: 2.5; stroke-linejoin: round; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); animation: coachPull 1.9s ease-in-out infinite; }
+@keyframes coachPull {
+  0% { transform: translate(0, 0) scale(1.08); opacity: 0; }
+  12% { transform: translate(0, 0) scale(1); opacity: 1; }
+  62%, 78% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.08); opacity: 0; }
+}
+.coach-note { position: absolute; left: var(--bx); top: calc(var(--by) - 86px); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 99px; font: 600 16px 'Fredoka'; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .coach-hand { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2)); } }
 
 /* Carte de score. */
 .scorecard { width: 100%; border-collapse: collapse; font-size: 13px; }
 .scorecard th, .scorecard td { padding: 5px 3px; text-align: center; border-bottom: 1px dashed var(--paper-edge); }
 .scorecard th { font: 600 12px 'Fredoka'; color: var(--ink-soft); }
 .scorecard td.name { text-align: left; font-weight: 700; white-space: nowrap; }
-.scorecard .under { color: #2f8f5b; font-weight: 800; }
-.scorecard .over { color: #b4402f; }
+/* Sous le par : entouré (comme sur une vraie carte de golf) ; au-dessus : encadré. Jamais la couleur seule. */
+.scorecard .sc { display: inline-block; min-width: 20px; padding: 0 3px; line-height: 18px; border: 1.5px solid transparent; }
+.scorecard .sc.under { color: var(--good-ink); font-weight: 800; border-color: currentColor; border-radius: 99px; }
+.scorecard .sc.over { color: #b4402f; border-color: currentColor; border-radius: 3px; }
 .sc-scroll { overflow-x: auto; touch-action: pan-x pan-y; }
 
 .field { display: grid; gap: 6px; margin-bottom: 12px; }
 .field label { font: 600 15px 'Fredoka'; }
 .seg { display: grid; grid-auto-flow: column; gap: 6px; }
-.seg .btn { min-height: 42px; font-size: 15px; padding: 6px; }
+.seg .btn { min-height: 44px; font-size: 15px; padding: 6px; }
 .seg .btn.on { background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 #000; }
-input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+input[type=range] { width: 100%; accent-color: var(--action); height: 44px; }
 input[type=text] { font: 600 17px 'Fredoka'; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--paper-edge); background: #fff; width: 100%; color: var(--ink); }
 .players { display: grid; gap: 10px; }
 .player-row { display: flex; align-items: center; gap: 10px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-.stat-grid b { display: block; font: 700 26px 'Fredoka'; color: var(--accent); }
+.stat-grid b { display: block; font: 700 26px 'Fredoka'; color: var(--accent-ink); }
 .stat-grid span { font-size: 12px; color: var(--ink-soft); }
 .toast { position: absolute; top: calc(70px + var(--safe-top)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 99px; font: 600 14px 'Fredoka'; animation: pop 0.3s ease both; pointer-events: none; white-space: nowrap; }
 .fps { position: absolute; right: 8px; bottom: 8px; font: 12px monospace; color: #fff; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; pointer-events: none; }
