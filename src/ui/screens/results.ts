@@ -4,7 +4,7 @@ import { recordRound } from '../../game/progress';
 import { ranking, totals, type RoundState } from '../../game/round';
 import { mainAction, nextHole } from '../../game/guide';
 import { roundLine, roundNext, roundTitle } from '../../game/praise';
-import { h } from '../dom';
+import { frTypo, h } from '../dom';
 
 export function resultsScreen(app: App, st: RoundState): HTMLElement {
   const record = recordRound(app.save.records, st);
@@ -48,7 +48,7 @@ export function resultsScreen(app: App, st: RoundState): HTMLElement {
       h(
         'div',
         { class: `card file${app.save.settings.calm ? ' calm' : ''}`, style: 'text-align:center' },
-        line('result-big', multi ? `${winner.name} gagne !` : roundTitle(app.save.records.rounds + top.strokes), 'final-score'),
+        line('result-big', frTypo(multi ? `${winner.name} gagne !` : roundTitle(app.save.records.rounds + top.strokes)), 'final-score'),
         line('perf', roundLine(top.strokes, top.par, top.stars, holes.length), 'exploit'),
         record ? line('gain', 'Nouveau record de parcours !') : null,
         line('sc-scroll', table),

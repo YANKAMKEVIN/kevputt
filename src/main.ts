@@ -17,6 +17,7 @@ declare global {
       botShot: () => { angle: number; power: number } | null;
       setSpeed: (k: number) => void;
       fps: () => number;
+      director: () => { suspense: number; maxSuspense: number; zoom: number; trail: number; punch: number } | null;
     };
   }
 }
@@ -33,5 +34,6 @@ window.__kevputt = {
     if (app.play) app.play.speed = k;
   },
   fps: () => app.play?.fps ?? 0,
+  director: () => app.play?.director() ?? null,
 };
 initNatif(app);

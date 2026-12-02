@@ -26,6 +26,16 @@ Modes : **Grand Parcours** (18 trous), **une île** (4 ou 5 trous), **un trou is
 
 Le **carnet** garde les records par trou (médailles or/argent/bronze), les étoiles, les trous en un et la meilleure carte de chaque parcours. Les îles s'ouvrent une à une.
 
+## Le putt qui claque (v1.4)
+
+- **Traîne** : quand la balle file, un ruban de papier blanc la suit, fin à la queue et large près de la balle. Il s'efface dès qu'elle ralentit.
+- **« Va-t-elle rentrer ? »** : quand la balle roule vers le trou, assez lentement pour y tomber, le temps ralentit (jusqu'à 45 %) et la caméra s'approche (+35 %) en glissant vers le drapeau. Une balle qui file droit à pleine vitesse ou qui part ailleurs ne déclenche rien.
+- **Balle rentrée** : coup de zoom, secousse, double anneau autour du trou et vibration, plus forts pour un trou en un que pour un birdie, et pour un birdie que pour un par. Les champignons secouent un peu l'écran.
+- **Typographie** : espace fine insécable avant « ! ? : ; ». Le « ! » de « Du premier coup ! » ne part plus seul à la ligne.
+- **Mouvement réduit** : ni ralenti, ni zoom, ni secousse.
+
+Le code : `src/render/director.ts` (module pur), appliqué par `src/game/play.ts` (temps réel, indépendant du ralenti) et `src/render/camera.ts` (zoom et secousse). Les contrôles : `tests/director.test.ts` et `e2e/playthrough.mjs`, qui exige un vrai ralenti pendant le parcours et capture `04a_suspense.png`.
+
 ## L'appli Android
 
 **Installer sur le téléphone :** ouvrir https://github.com/yankamkevin/kevputt/releases/latest/download/kevputt.apk depuis le téléphone, puis ouvrir le fichier téléchargé et autoriser l'installation.

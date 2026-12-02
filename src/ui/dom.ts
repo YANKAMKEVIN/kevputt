@@ -22,3 +22,11 @@ export function clear(el: HTMLElement): void {
 export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
+
+/**
+ * Typographie française à l'écran : espace fine insécable avant « ! ? : ; » et à l'intérieur des guillemets,
+ * pour qu'un « ! » ne parte jamais seul à la ligne dans un gros titre.
+ */
+export function frTypo(s: string): string {
+  return s.replace(/ ([!?:;»])/g, ' $1').replace(/« /g, '« ');
+}

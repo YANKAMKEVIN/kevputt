@@ -172,7 +172,7 @@ export class Audio {
     }
   }
 
-  vibrate(ms: number, enabled: boolean): void {
+  vibrate(ms: number | number[], enabled: boolean): void {
     if (enabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms);
   }
 }
