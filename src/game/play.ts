@@ -5,7 +5,8 @@ import { AimController, type AimInput } from '../input/aim';
 import { previewPath } from '../physics/sim';
 import type { SimEvent } from '../physics/sim';
 import { Scene, type AimView } from '../render/scene';
-import { h } from '../ui/dom';
+import { decay, focusPoint, pushTrail, shakeOffset, sinkKick, suspense, timeScale, zoomFor } from '../render/director';
+import { frTypo, h } from '../ui/dom';
 import type { App } from './app';
 import { HAND_PATH, needsGuide } from './guide';
 import { holeLine, holeNext, holeTitle } from './praise';
@@ -41,6 +42,15 @@ export class PlayScreen {
   /** Premier coup guidé : voile, main fantôme et consigne. */
   private coach: HTMLElement | null = null;
   private coachKey = '';
+  /** Réalisation : suspense lissé, coup de zoom, secousse, traîne. */
+  private sus = 0;
+  private punch = 0;
+  private shakeAmp = 0;
+  private clock = 0;
+  private trail: Vec[] = [];
+  /** Suspense le plus fort du trou en cours (diagnostic des tests). */
+  maxSuspense = 0;
+  private readonly reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
     private readonly app: App,
@@ -84,6 +94,9 @@ export class PlayScreen {
     this.scene.cam.overview = false;
     this.sink = 0;
     this.holeEndShown = false;
+    this.trail = [];
+    this.sus = 0;
+    this.maxSuspense = 0;
     this.bumperHits = def.bumpers.map(() => 9);
     this.app.audio.music(def.world);
     document.body.style.background = this.scene.pal.skyTop;
@@ -232,7 +245,10 @@ export class PlayScreen {
       this.frames = 0;
       this.fpsT = 0;
     }
-    if (!this.paused) this.update(rawDt * this.speed);
+    if (!this.paused) {
+      this.direct(rawDt);
+      this.update(rawDt * this.speed * timeScale(this.sus, this.reduced));
+    }
     this.draw();
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -255,10 +271,35 @@ export class PlayScreen {
         this.holeEnd();
       }
     }
-    if (this.intro <= 0.5 || st.phase !== 'aim') this.scene.cam.follow(st.ball.pos);
-    this.scene.cam.update(dt / Math.max(1, this.speed));
+    if (this.intro <= 0.5 || st.phase !== 'aim') this.scene.cam.follow(focusPoint(st.ball.pos, currentHole(st).cup, this.sus));
+    this.scene.cam.update(dt / Math.max(1, this.speed) / timeScale(this.sus, this.reduced));
     this.scene.fx.update(dt);
     this.updateCoach();
+  }
+
+  /** Réalisation en temps réel (indépendante du ralenti) : suspense, zoom, secousse, traîne. */
+  private direct(rawDt: number): void {
+    const st = this.state;
+    const cup = currentHole(st).cup;
+    const target = suspense(st.ball.pos, st.ball.vel, cup, st.phase === 'rolling');
+    // Monte vite, retombe en douceur.
+    const k = 1 - Math.exp(-rawDt * (target > this.sus ? 10 : 4));
+    this.sus += (target - this.sus) * k;
+    if (this.sus < 0.003) this.sus = 0;
+    this.maxSuspense = Math.max(this.maxSuspense, this.sus);
+    this.punch = decay(this.punch, rawDt);
+    this.shakeAmp = decay(this.shakeAmp, rawDt, 11);
+    this.clock += rawDt;
+    const cam = this.scene.cam;
+    cam.zoom = zoomFor(this.sus, this.punch, this.reduced);
+    cam.shake = this.reduced ? { x: 0, y: 0 } : shakeOffset(this.clock, this.shakeAmp);
+    const sp = Math.hypot(st.ball.vel.x, st.ball.vel.y);
+    this.trail = st.phase === 'rolling' ? pushTrail(this.trail, st.ball.pos, sp) : [];
+  }
+
+  /** État de la réalisation (tests de bout en bout). */
+  director(): { suspense: number; maxSuspense: number; zoom: number; trail: number; punch: number } {
+    return { suspense: this.sus, maxSuspense: this.maxSuspense, zoom: this.scene.cam.zoom, trail: this.trail.length, punch: this.punch };
   }
 
   private onEvent(e: SimEvent): void {
@@ -275,6 +316,7 @@ export class PlayScreen {
         const i = currentHole(this.state).bumpers.findIndex((b) => dist(b.c, e.at) < 1);
         if (i >= 0) this.bumperHits[i] = 0;
         a.vibrate(15, this.app.save.settings.vibration);
+        this.shakeAmp = Math.max(this.shakeAmp, 3);
         break;
       }
       case 'portal':
@@ -287,10 +329,17 @@ export class PlayScreen {
         fx.stars(e.at);
         this.renderHud();
         break;
-      case 'sink':
+      case 'sink': {
         a.play('sink');
+        const kick = sinkKick(currentCard(this.state).strokes, currentHole(this.state).par);
+        this.punch = Math.max(this.punch, kick.punch);
+        this.shakeAmp = Math.max(this.shakeAmp, kick.shake);
+        a.vibrate(kick.vibe, this.app.save.settings.vibration);
+        fx.ring(e.at, '#fff8ec', 26);
+        fx.ring(e.at, '#f2b544', 40);
         fx.confetti(e.at, ['#e5604f', '#f2b544', '#6fa94f', '#8fd3ff', '#fff8ec'], currentCard(this.state).strokes === 1 ? 90 : 36);
         break;
+      }
       case 'water':
         a.play('water');
         fx.splash(e.at);
@@ -362,7 +411,7 @@ export class PlayScreen {
       h(
         'div',
         { class: `card file${this.app.save.settings.calm ? ' calm' : ''}` },
-        line('result-big', holeTitle(card, def.par, def.num + this.app.save.records.shots), 'hole-score'),
+        line('result-big', frTypo(holeTitle(card, def.par, def.num + this.app.save.records.shots)), 'hole-score'),
         line('perf', holeLine(card, def.par), 'exploit'),
         ...gains.map((g) => line('gain', g)),
         line('suite', holeNext(this.app.save.records, def, card, out), 'suite'),

@@ -19,6 +19,10 @@ export class Camera {
   topPad = 64;
   bottomPad = 24;
   overview = false;
+  /** Zoom de réalisation (suspense, coup de zoom), appliqué par-dessus l'échelle d'ajustement. */
+  zoom = 1;
+  /** Secousse en pixels écran. */
+  shake: Vec = { x: 0, y: 0 };
 
   setHole(w: number, h: number): void {
     this.holeW = w;
@@ -66,11 +70,13 @@ export class Camera {
   /** Monde → écran (pixels CSS). */
   toScreen(p: Vec): Vec {
     const cy = this.topPad + (this.viewH - this.topPad - this.bottomPad) / 2;
-    return { x: (p.x - this.x) * this.scale + this.viewW / 2, y: (p.y - this.y) * this.scale + cy };
+    const k = this.scale * this.zoom;
+    return { x: (p.x - this.x) * k + this.viewW / 2 + this.shake.x, y: (p.y - this.y) * k + cy + this.shake.y };
   }
 
   toWorld(p: Vec): Vec {
     const cy = this.topPad + (this.viewH - this.topPad - this.bottomPad) / 2;
-    return { x: (p.x - this.viewW / 2) / this.scale + this.x, y: (p.y - cy) / this.scale + this.y };
+    const k = this.scale * this.zoom;
+    return { x: (p.x - this.viewW / 2 - this.shake.x) / k + this.x, y: (p.y - cy - this.shake.y) / k + this.y };
   }
 }

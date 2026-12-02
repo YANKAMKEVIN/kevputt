@@ -63,6 +63,8 @@ async function dragShot(page, angle, power) {
   await page.mouse.up();
 }
 
+let maxSuspense = 0;
+let suspenseShot = false;
 async function playHole(page, label, snap) {
   const start = Date.now();
   for (let k = 0; k < 14; k++) {
@@ -83,7 +85,17 @@ async function playHole(page, label, snap) {
       await page.waitForTimeout(250);
       await shot(page, snap);
     }
+    if (!suspenseShot) {
+      // Ralenti de suspense : la caméra s'approche du trou quand la balle y arrive.
+      const caught = await page.waitForFunction(() => (window.__kevputt.director()?.suspense ?? 0) > 0.3, null, { timeout: 2500, polling: 16 }).then(() => true).catch(() => false);
+      if (caught) {
+        suspenseShot = true;
+        await page.screenshot({ path: `${OUT}/04a_suspense.png` });
+      }
+    }
     await page.waitForFunction(() => window.__kevputt.round().phase !== 'rolling', null, { timeout: 60000 });
+    const d = await page.evaluate(() => window.__kevputt.director());
+    maxSuspense = Math.max(maxSuspense, d?.maxSuspense ?? 0);
   }
   await page.waitForSelector('[data-testid=hole-end]', { timeout: 15000 });
   const score = await page.locator('[data-testid=hole-score]').textContent();
@@ -136,6 +148,8 @@ async function main() {
   await shot(page, '11_carte_de_score');
   const final = await page.locator('[data-testid=final-score]').textContent();
   log('résultat :', final);
+  log('suspense le plus fort :', maxSuspense.toFixed(2));
+  if (maxSuspense < 0.3) fail(`pas de ralenti près du trou (suspense max ${maxSuspense.toFixed(2)})`);
   const rows = await page.locator('[data-testid=scorecard] tr').count();
   if (rows !== 4) fail(`carte de score : ${rows} lignes`);
 

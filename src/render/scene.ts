@@ -6,6 +6,8 @@ import { renderBackground } from './background';
 import { Camera } from './camera';
 import { disc, pathPoly } from './draw';
 import { Fx } from './fx';
+import { trailWidth } from './director';
+import type { Ctx2D } from './paper';
 import { ISLAND_MARGIN, renderIsland } from './island';
 import { drawBall, drawBumper, drawFlag, drawPortal, drawSlider, drawSpinner, drawStar } from './props';
 import { PALETTES, type Palette } from './theme';
@@ -27,6 +29,8 @@ export interface SceneState {
   bumperHits: number[];
   ballColor: string;
   hideBall: boolean;
+  /** Dernières positions de la balle (traîne), de la plus ancienne à la plus récente. */
+  trail?: Vec[];
 }
 
 /** Compose fond, île pré-rendue et éléments animés. Ne garde que des caches. */
@@ -90,7 +94,7 @@ export class Scene {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.bg!, 0, 0);
     const o = cam.toScreen({ x: 0, y: 0 });
-    const k = cam.scale * this.dpr;
+    const k = cam.scale * cam.zoom * this.dpr;
     g.setTransform(k, 0, 0, k, o.x * this.dpr, o.y * this.dpr);
     g.drawImage(this.island!, -ISLAND_MARGIN, -ISLAND_MARGIN, this.island!.width / this.islandScale, this.island!.height / this.islandScale);
     const def = h.def;
@@ -112,6 +116,7 @@ export class Scene {
     def.bumpers.forEach((b, i) => drawBumper(g, b, s.t, s.bumperHits[i] ?? 9, this.pal, def.world));
     if (!s.starTaken) drawStar(g, def.star, s.t);
     if (s.aim) this.drawAim(s.ball, s.aim);
+    if (s.trail && s.trail.length > 2 && !s.hideBall) drawTrail(g, s.trail, s.ball);
     if (!s.hideBall) drawBall(g, s.ball, s.sink, s.ballColor);
     for (const sl of def.sliders) drawSlider(g, sl, s.t, this.pal);
     for (const sp of def.spinners) drawSpinner(g, sp, s.t, this.pal);
@@ -226,4 +231,23 @@ export class Scene {
     g.lineWidth = 2.5;
     g.stroke();
   }
+}
+
+/** Traîne de la balle : ruban blanc qui s'affine vers la queue et s'efface. */
+function drawTrail(g: Ctx2D, trail: Vec[], ball: Vec): void {
+  const pts = [...trail, ball];
+  const n = pts.length;
+  g.save();
+  g.lineCap = 'round';
+  for (let i = 1; i < n; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    g.strokeStyle = `rgba(255,252,240,${(0.5 * i) / n})`;
+    g.lineWidth = Math.max(0.6, trailWidth(i, n, BALL_R));
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.lineTo(b.x, b.y);
+    g.stroke();
+  }
+  g.restore();
 }
