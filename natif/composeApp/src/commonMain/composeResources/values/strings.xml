@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Commun -->
+    <string name="back">Retour</string>
+    <string name="state_on">activé</string>
+    <string name="state_off">désactivé</string>
+
+    <!-- Titre -->
+    <string name="title_logo">KEVPUTT</string>
+    <string name="title_tagline">le golf des îles suspendues</string>
+    <string name="title_resume">Reprendre la partie</string>
+    <string name="title_grand">Grand Parcours · 18 trous</string>
+    <string name="title_islands">Les îles</string>
+    <string name="title_players">Joueurs · %1$d</string>
+    <string name="title_carnet">Carnet</string>
+    <string name="title_settings">Réglages</string>
+    <string name="title_stars">%1$d/%2$d étoiles</string>
+    <plurals name="title_rounds">
+        <item quantity="one">%1$d partie</item>
+        <item quantity="other">%1$d parties</item>
+    </plurals>
+
+    <!-- Partie en cours -->
+    <string name="replace_title">Nouvelle partie ?</string>
+    <string name="replace_body">Une partie est en cours. En commencer une autre l’effacera.</string>
+    <string name="replace_confirm">Commencer la nouvelle partie</string>
+    <string name="replace_cancel">Garder ma partie</string>
+
+    <!-- Îles -->
+    <string name="islands_title">Les îles</string>
+    <string name="island_heading">%1$d. %2$s</string>
+    <string name="island_sub">%1$s · %2$d/%3$d étoiles</string>
+    <string name="island_record">record %1$d</string>
+    <string name="island_locked">Termine « %1$s » pour ouvrir cette île</string>
+    <plurals name="island_play">
+        <item quantity="one">Jouer l’île (%1$d trou)</item>
+        <item quantity="other">Jouer l’île (%1$d trous)</item>
+    </plurals>
+    <string name="hole_par">par %1$d</string>
+    <string name="hole_desc">Trou %1$d, %2$s, par %3$d</string>
+    <string name="hole_best">record %1$d</string>
+    <string name="medal_or">médaille d’or</string>
+    <string name="medal_argent">médaille d’argent</string>
+    <string name="medal_bronze">médaille de bronze</string>
+    <string name="star_won">étoile gagnée</string>
+    <string name="star_missing">étoile à gagner</string>
+
+    <!-- Joueurs -->
+    <string name="players_title">Joueurs</string>
+    <string name="players_count">Combien de joueurs ?</string>
+    <string name="players_help">Chacun joue le trou à son tour sur le même téléphone. Chaque balle a sa couleur.</string>
+    <string name="players_name">Nom du joueur %1$d</string>
+    <string name="players_ok">C’est parti</string>
+
+    <!-- Carnet -->
+    <string name="carnet_title">Carnet</string>
+    <string name="stat_stars">étoiles / %1$d</string>
+    <plurals name="stat_aces">
+        <item quantity="one">trou en un</item>
+        <item quantity="other">trous en un</item>
+    </plurals>
+    <string name="stat_grand">Grand Parcours (par %1$d)</string>
+    <plurals name="stat_golds">
+        <item quantity="one">médaille d’or</item>
+        <item quantity="other">médailles d’or</item>
+    </plurals>
+    <plurals name="stat_rounds">
+        <item quantity="one">partie</item>
+        <item quantity="other">parties</item>
+    </plurals>
+    <plurals name="stat_shots">
+        <item quantity="one">coup joué</item>
+        <item quantity="other">coups joués</item>
+    </plurals>
+    <string name="stat_none">—</string>
+    <string name="col_hole">Trou</string>
+    <string name="col_par">Par</string>
+    <string name="col_record">Record</string>
+    <string name="col_star">Étoile</string>
+    <string name="hole_row">%1$d. %2$s</string>
+    <string name="no_record">pas encore de record</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="vol_master">Volume général</string>
+    <string name="vol_music">Musique</string>
+    <string name="vol_sfx">Bruitages</string>
+    <string name="percent">%1$d %%</string>
+    <string name="guide">Guide de visée</string>
+    <string name="guide_long">Long</string>
+    <string name="guide_court">Court</string>
+    <string name="guide_aucun">Aucun</string>
+    <string name="quality">Qualité d’image</string>
+    <string name="quality_auto">Auto</string>
+    <string name="quality_basse">Économe</string>
+    <string name="quality_haute">Haute</string>
+    <string name="vibration">Vibrations</string>
+    <string name="calm">Animations réduites</string>
+    <string name="wipe">Effacer la progression</string>
+    <string name="wipe_confirm">Toucher encore pour tout effacer</string>
+
+    <!-- Partie -->
+    <string name="hud_pause">Pause</string>
+    <string name="hud_overview">Vue d’ensemble</string>
+    <string name="hud_par">Par %1$d · trou %2$d/%3$d</string>
+    <string name="hud_strokes_label">coups</string>
+    <plurals name="hud_strokes">
+        <item quantity="one">%1$d coup</item>
+        <item quantity="other">%1$d coups</item>
+    </plurals>
+    <string name="hud_star_on">Étoile du trou ramassée</string>
+    <string name="hud_star_off">Étoile du trou à ramasser</string>
+    <string name="banner_meta">Trou %1$d · Par %2$d</string>
+    <string name="turn_of">Au tour de %1$s</string>
+    <string name="toast_water">À l’eau ! +1 coup</string>
+    <string name="toast_picked">Balle ramassée</string>
+    <string name="score_picked">Balle ramassée</string>
+    <string name="score_ace">Trou en un !</string>
+    <string name="score_albatross">Albatros !</string>
+    <string name="score_eagle">Aigle !</string>
+    <string name="score_birdie">Birdie !</string>
+    <string name="score_par">Par</string>
+    <string name="score_bogey">Bogey</string>
+    <string name="score_double">Double bogey</string>
+    <string name="score_over">+%1$d</string>
+    <plurals name="end_strokes">
+        <item quantity="one">%1$d coup · par %2$d</item>
+        <item quantity="other">%1$d coups · par %2$d</item>
+    </plurals>
+    <string name="end_best">Nouveau record sur ce trou</string>
+    <string name="end_star">Étoile gagnée</string>
+    <string name="next_card">Voir la carte</string>
+    <string name="next_hole">Trou suivant</string>
+    <string name="pause_title">Pause</string>
+    <string name="pause_resume">Reprendre</string>
+    <string name="pause_settings">Réglages</string>
+    <string name="pause_quit">Quitter la partie</string>
+    <string name="caddie_action">Coup du caddie</string>
+    <string name="game_desc">Parcours : pose le doigt n’importe où et tire vers l’arrière pour viser, lâche pour frapper.</string>
+
+    <!-- Carte de score -->
+    <string name="results_winner">%1$s gagne !</string>
+    <plurals name="results_strokes">
+        <item quantity="one">%1$d coup</item>
+        <item quantity="other">%1$d coups</item>
+    </plurals>
+    <string name="results_sub">%1$s · par %2$d · %3$d/%4$d étoiles</string>
+    <string name="results_record">Nouveau record de parcours !</string>
+    <string name="results_again">Rejouer</string>
+    <string name="results_menu">Menu</string>
+    <string name="results_total">Total</string>
+    <string name="results_par">Par</string>
+    <string name="results_cell">trou %1$d : %2$s</string>
+    <string name="results_under">sous le par</string>
+    <string name="results_above">au-dessus du par</string>
+    <string name="results_row_total">total %1$s</string>
+    <string name="results_table">Carte de score</string>
+</resources>
