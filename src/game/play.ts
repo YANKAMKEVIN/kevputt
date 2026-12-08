@@ -11,6 +11,7 @@ import type { App } from './app';
 import { HAND_PATH, needsGuide } from './guide';
 import { holeLine, holeNext, holeTitle } from './praise';
 import { recordHole } from './progress';
+import { flyStar } from '../ui/starflight';
 import { advance, compiledHole, currentCard, currentHole, shoot, startRound, tick, type RoundConfig, type RoundState } from './round';
 
 /** Écran de jeu : boucle, HUD, bannières, fin de trou. */
@@ -48,6 +49,8 @@ export class PlayScreen {
   private shakeAmp = 0;
   private clock = 0;
   private trail: Vec[] = [];
+  /** L'étoile cueillie vole vers le bandeau : il ne s'allume qu'à son arrivée. */
+  private starFlying = false;
   /** Suspense le plus fort du trou en cours (diagnostic des tests). */
   maxSuspense = 0;
   private readonly reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -143,6 +146,7 @@ export class PlayScreen {
     const card = currentCard(st);
     const p = st.config.players[st.playerIndex]!;
     const multi = st.config.players.length > 1;
+    const got = (card.star || st.ball.starTaken) && !this.starFlying;
     this.hud.replaceChildren(
       h('button', { class: 'btn icon', 'aria-label': 'Pause', testid: 'pause', onclick: () => this.pause() }, 'Ⅱ'),
       h(
@@ -155,7 +159,7 @@ export class PlayScreen {
           h('b', {}, def.name),
           multi ? h('span', { class: 'player-chip' }, h('span', { class: 'dot', style: `background:${p.color}` }), p.name) : h('span', {}, `Par ${def.par} · trou ${st.holeIndex + 1}/${st.config.holeIds.length}`),
         ),
-        h('div', { class: `hud-star${card.star || st.ball.starTaken ? ' on' : ''}`, title: 'Étoile du trou' }, card.star || st.ball.starTaken ? '★' : '☆'),
+        h('div', { class: `hud-star${got ? ' on' : ''}`, title: 'Étoile du trou', testid: 'hud-star' }, got ? '★' : '☆'),
         h('div', { class: 'hud-strokes', testid: 'strokes' }, String(card.strokes), h('small', {}, 'coups')),
       ),
       h('button', { class: 'btn icon', 'aria-label': 'Vue d’ensemble', testid: 'overview', onclick: () => this.toggleOverview() }, '◎'),
@@ -324,11 +328,24 @@ export class PlayScreen {
         fx.ring(e.from, '#9fe8ff', 20);
         fx.ring(e.to, '#9fe8ff', 20);
         break;
-      case 'star':
+      case 'star': {
         a.play('star');
         fx.stars(e.at);
-        this.renderHud();
+        a.vibrate(10, this.app.save.settings.vibration);
+        const r = this.canvas.getBoundingClientRect();
+        const p = this.scene.cam.toScreen(e.at);
+        const land = (): void => {
+          this.starFlying = false;
+          if (this.disposed) return;
+          this.renderHud();
+          this.hud.querySelector('.hud-star')?.classList.add('land');
+          a.play('star');
+        };
+        this.starFlying = !this.reduced && flyStar(this.layer, { x: r.x + p.x, y: r.y + p.y }, this.hud.querySelector('.hud-star'), land);
+        if (!this.starFlying) land();
+        else this.renderHud();
         break;
+      }
       case 'sink': {
         a.play('sink');
         const kick = sinkKick(currentCard(this.state).strokes, currentHole(this.state).par);

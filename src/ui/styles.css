@@ -135,7 +135,7 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
 .hud-strokes { text-align: center; font: 700 22px 'Fredoka'; line-height: 1; }
 .hud-strokes small { display: block; font: 700 10px 'Nunito'; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
 .hud-star { font-size: 18px; color: var(--ink-soft); }
-.hud-star.on { color: #b5770a; animation: pop 0.4s ease; }
+.hud-star.on { color: #e9a21c; -webkit-text-stroke: 1px #8a560a; font-size: 22px; text-shadow: 0 0 10px rgba(242, 181, 68, 0.65); animation: pop 0.4s ease; }
 .player-chip { display: inline-flex; align-items: center; gap: 6px; font: 600 13px 'Fredoka'; }
 .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
 .hint { position: absolute; left: 50%; bottom: calc(18px + var(--safe-bottom)); transform: translateX(-50%); background: rgba(43, 34, 51, 0.78); color: #fff; padding: 8px 16px; border-radius: 99px; font: 600 14px 'Fredoka'; pointer-events: none; white-space: nowrap; transition: opacity 0.3s; }
@@ -211,3 +211,9 @@ input[type=text] { font: 600 17px 'Fredoka'; padding: 10px 12px; border-radius: 
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (min-width: 900px) { .wrap { max-width: 860px; } .islands { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } }
+
+/* L'étoile vole jusqu'au bandeau (version 1.5) : grosse étoile dorée qui tournoie, traîne d'étincelles. */
+.layer.ui > .star-fly { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: grid; place-items: center; font-size: 30px; line-height: 1; font-style: normal; color: #f5c043; -webkit-text-stroke: 1.5px #a8650a; text-shadow: 0 0 14px rgba(255, 214, 102, 0.9), 0 2px 3px rgba(90, 50, 0, 0.35); pointer-events: none; will-change: transform; }
+.layer.ui > .star-fly.spark { color: #fff1b8; -webkit-text-stroke: 0; text-shadow: 0 0 10px rgba(255, 220, 120, 0.9); }
+.hud-star.land { animation: star-land 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); border-radius: 50%; }
+@keyframes star-land { 0% { transform: scale(1.9); text-shadow: 0 0 18px #ffd66b; } 60% { transform: scale(0.9); } 100% { transform: scale(1); text-shadow: none; } }

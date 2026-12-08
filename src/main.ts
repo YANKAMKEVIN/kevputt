@@ -8,6 +8,9 @@ import './ui/styles.css';
 import { App } from './game/app';
 import type { RoundState } from './game/round';
 import { initNatif } from './native/natif';
+import { starStats } from './ui/starflight';
+import { currentHole } from './game/round';
+import type { HoleDef } from './course/types';
 
 declare global {
   interface Window {
@@ -18,6 +21,8 @@ declare global {
       setSpeed: (k: number) => void;
       fps: () => number;
       director: () => { suspense: number; maxSuspense: number; zoom: number; trail: number; punch: number } | null;
+      starsLanded: () => number;
+      hole: () => HoleDef | null;
     };
   }
 }
@@ -35,5 +40,7 @@ window.__kevputt = {
   },
   fps: () => app.play?.fps ?? 0,
   director: () => app.play?.director() ?? null,
+  starsLanded: () => starStats.landed,
+  hole: () => (app.play ? currentHole(app.play.state) : null),
 };
 initNatif(app);

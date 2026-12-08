@@ -150,6 +150,11 @@ async function main() {
   log('résultat :', final);
   log('suspense le plus fort :', maxSuspense.toFixed(2));
   if (maxSuspense < 0.3) fail(`pas de ralenti près du trou (suspense max ${maxSuspense.toFixed(2)})`);
+  // Chaque étoile cueillie a volé jusqu'au bandeau.
+  const cueillies = await page.evaluate(() => document.querySelectorAll('[data-testid=scorecard] td').length && [...document.querySelectorAll('[data-testid=scorecard] td')].filter((td) => td.textContent.includes('★')).length);
+  const posees = await page.evaluate(() => window.__kevputt.starsLanded());
+  log(`étoiles : ${cueillies} cueillies, ${posees} arrivées dans le bandeau`);
+  if (cueillies < 1 || posees < cueillies) fail(`étoiles : ${cueillies} cueillies mais ${posees} arrivées dans le bandeau`);
   const rows = await page.locator('[data-testid=scorecard] tr').count();
   if (rows !== 4) fail(`carte de score : ${rows} lignes`);
 
