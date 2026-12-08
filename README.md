@@ -36,6 +36,16 @@ Le **carnet** garde les records par trou (médailles or/argent/bronze), les éto
 
 Le code : `src/render/director.ts` (module pur), appliqué par `src/game/play.ts` (temps réel, indépendant du ralenti) et `src/render/camera.ts` (zoom et secousse). Les contrôles : `tests/director.test.ts` et `e2e/playthrough.mjs`, qui exige un vrai ralenti pendant le parcours et capture `04a_suspense.png`.
 
+## L'étoile vole jusqu'au bandeau (v1.5)
+
+- Quand la balle cueille l'étoile d'un trou, une grosse étoile dorée jaillit du green. Elle tournoie (un tour et demi) en arc avec une traîne d'étincelles et se pose dans le bandeau, qui ne s'allume qu'à son arrivée : rebond, halo doré, petit son et vibration.
+- L'étoile du bandeau est plus grande et plus dorée une fois cueillie.
+- En mouvements réduits, l'étoile s'allume directement, sans vol.
+
+![Avant / après : l'étoile vole jusqu'au bandeau](docs/captures/etoile-avant-apres.webp)
+
+Le code : `src/ui/starflight.ts` (courbes pures et vol). Les contrôles : `tests/starflight.test.ts` et le parcours `e2e/playthrough.mjs`, qui vérifie que chaque étoile cueillie arrive bien dans le bandeau.
+
 ## L'appli Android
 
 **Installer sur le téléphone :** ouvrir https://github.com/yankamkevin/kevputt/releases/latest/download/kevputt.apk depuis le téléphone, puis ouvrir le fichier téléchargé et autoriser l'installation.
