@@ -12,6 +12,7 @@ import { HAND_PATH, needsGuide } from './guide';
 import { holeLine, holeNext, holeTitle } from './praise';
 import { recordHole } from './progress';
 import { flyStar } from '../ui/starflight';
+import { showStamp, stampFor, STAMP_WAIT_S } from '../ui/stamp';
 import { advance, compiledHole, currentCard, currentHole, shoot, startRound, tick, type RoundConfig, type RoundState } from './round';
 
 /** Écran de jeu : boucle, HUD, bannières, fin de trou. */
@@ -32,6 +33,9 @@ export class PlayScreen {
   private paused = false;
   private closePause: (() => void) | null = null;
   private holeEndShown = false;
+  /** Tampon du coup (BIRDIE…) posé sur le trou, et l'attente avant la carte de fin. */
+  private stamp: HTMLElement | null = null;
+  private endWait = 0;
   private intro = 0;
   /** Accélération du temps (tests automatisés). */
   speed = 1;
@@ -96,6 +100,9 @@ export class PlayScreen {
     this.scene.setHole(compiledHole(def));
     this.scene.cam.overview = false;
     this.sink = 0;
+    this.endWait = 0;
+    this.stamp?.remove();
+    this.stamp = null;
     this.holeEndShown = false;
     this.trail = [];
     this.sus = 0;
@@ -270,7 +277,9 @@ export class PlayScreen {
     if (res.settled) this.renderHud();
     if (st.phase === 'holed') {
       this.sink = Math.min(1, this.sink + dt * 2.2);
-      if (this.sink >= 1 && !this.holeEndShown) {
+      this.endWait += dt;
+      // La carte attend que le tampon ait claqué sur le trou avant d'arriver.
+      if (this.sink >= 1 && this.endWait >= (this.stamp ? STAMP_WAIT_S : 0) && !this.holeEndShown) {
         this.holeEndShown = true;
         this.holeEnd();
       }
@@ -355,6 +364,7 @@ export class PlayScreen {
         fx.ring(e.at, '#fff8ec', 26);
         fx.ring(e.at, '#f2b544', 40);
         fx.confetti(e.at, ['#e5604f', '#f2b544', '#6fa94f', '#8fd3ff', '#fff8ec'], currentCard(this.state).strokes === 1 ? 90 : 36);
+        this.slamStamp(e.at);
         break;
       }
       case 'water':
@@ -394,6 +404,18 @@ export class PlayScreen {
     });
   }
 
+  /** Le nom du golf claque sur le trou, puis monte se poser au-dessus de la carte de fin. */
+  private slamStamp(at: Vec): void {
+    const card = currentCard(this.state);
+    const s = stampFor(card.strokes, currentHole(this.state).par, card.pickedUp);
+    if (!s) return;
+    const r = this.canvas.getBoundingClientRect();
+    const lr = this.layer.getBoundingClientRect();
+    const p = this.scene.cam.toScreen(at);
+    this.stamp?.remove();
+    this.stamp = showStamp(this.layer, s, { x: r.x - lr.x + p.x, y: r.y - lr.y + p.y }, this.reduced);
+  }
+
   private toast(text: string): void {
     const t = h('div', { class: 'toast', testid: 'toast' }, text);
     this.layer.append(t);
@@ -409,6 +431,8 @@ export class PlayScreen {
     if (out.holeInOne) this.app.audio.play('cheer');
     const next = (): void => {
       overlay.remove();
+      this.stamp?.remove();
+      this.stamp = null;
       const r = advance(st);
       if (r === 'over') this.app.showResults(st);
       else this.beginHole();

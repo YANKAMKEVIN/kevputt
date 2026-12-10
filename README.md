@@ -46,6 +46,17 @@ Le code : `src/render/director.ts` (module pur), appliqué par `src/game/play.ts
 
 Le code : `src/ui/starflight.ts` (courbes pures et vol). Les contrôles : `tests/starflight.test.ts` et le parcours `e2e/playthrough.mjs`, qui vérifie que chaque étoile cueillie arrive bien dans le bandeau.
 
+## Le tampon du coup (v1.6)
+
+- Quand la balle tombe, le nom du golf claque en gros sur le trou, comme un tampon : TROU EN UN, ALBATROS, AIGLE, BIRDIE, PAR, BOGEY… avec l'écart au par en clair (« 1 sous le par »).
+- Il jaillit penché à ×2,6, s'écrase, marque une courte pause sur le trou, puis monte se poser en haut de l'écran pendant que la carte de fin de trou arrive en file. Il part au trou suivant.
+- La couleur suit la performance (or pour le trou en un, avec un reflet qui passe ; corail sous le par ; vert au par ; ardoise au-dessus), et un symbole la double toujours : ★, ▲, ●, ■.
+- En mouvements réduits, le tampon apparaît directement à sa place. Une balle ramassée n'a pas de tampon.
+
+![Avant / après : le tampon du coup](docs/captures/tampon-avant-apres.webp)
+
+Le code : `src/ui/stamp.ts` (calculs purs et pose). Les contrôles : `tests/stamp.test.ts` et `e2e/grille.mjs`, qui vérifie le mot, que le tampon tient dans l'écran au-dessus de la carte et qu'il s'en va au trou suivant.
+
 ## L'appli Android
 
 **Installer sur le téléphone :** ouvrir https://github.com/yankamkevin/kevputt/releases/latest/download/kevputt.apk depuis le téléphone, puis ouvrir le fichier téléchargé et autoriser l'installation.
