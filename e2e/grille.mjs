@@ -165,10 +165,17 @@ async function run(browser, width, height) {
   const lc2 = await lowContrast(page, tid('hole-end'));
   check(lc2.length === 0, `${tag} fin de trou : contrastes ≥ 4,5:1 ${lc2.join(', ')}`);
   if (width === 412) await page.screenshot({ path: `${OUT}/00_fin_de_trou_file.png` });
+  // Tampon du coup : le nom du golf claque sur le trou puis se pose au-dessus de la carte, sans la couvrir.
+  const st = await page.locator(tid('stamp')).boundingBox();
+  const cardBox = await page.locator(`${tid('hole-end')} .card`).boundingBox();
+  const stWord = (await page.locator(`${tid('stamp')} .stamp-word`).textContent()) ?? '';
+  check(!!st && /^(TROU EN UN|ALBATROS|AIGLE|BIRDIE|PAR|BOGEY|DOUBLE BOGEY|\+\d+)$/.test(stWord), `${tag} tampon du coup « ${stWord} »`);
+  check(!!st && st.x >= 0 && st.x + st.width <= width && st.y >= 0 && st.y + st.height <= cardBox.y + 4, `${tag} le tampon tient dans l'écran, au-dessus de la carte`);
 
   // Le guidage ne revient pas, ni au trou suivant ni après rechargement.
   await page.locator(tid('next')).click();
   await page.waitForFunction(() => window.__kevputt.round().holeIndex === 1 && window.__kevputt.round().phase === 'aim');
+  check((await page.locator(tid('stamp')).count()) === 0, `${tag} le tampon s'en va au trou suivant`);
   await page.waitForTimeout(1500);
   check((await page.locator(`${tid('coach')}.on`).count()) === 0, `${tag} pas de main au trou 2`);
   await page.reload();
