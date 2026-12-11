@@ -45,7 +45,8 @@ export async function screenPoint(page, cssX, cssY) {
   const v = await page.evaluate(() => ({ dpr: devicePixelRatio, w: innerWidth, h: innerHeight }));
   // La WebView ne commence pas forcément au bord de l'écran : la zone de la caméra perforée
   // (en haut en portrait, à gauche en paysage) est laissée libre par Android.
-  const m = (await sh('wm size')).match(/(\d+)x(\d+)\s*$/m);
+  // « Override size » (taille réduite par la CI) passe avant « Physical size » : on garde la dernière.
+  const m = [...(await sh('wm size')).matchAll(/(\d+)x(\d+)\s*$/gm)].pop();
   let [sw, shh] = m ? [Number(m[1]), Number(m[2])] : [0, 0];
   if (v.w > v.h !== sw > shh) [sw, shh] = [shh, sw];
   const offX = v.w > v.h ? Math.max(0, Math.round(sw - v.w * v.dpr)) : 0;

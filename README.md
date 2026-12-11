@@ -57,6 +57,12 @@ Le code : `src/ui/starflight.ts` (courbes pures et vol). Les contrôles : `tests
 
 Le code : `src/ui/stamp.ts` (calculs purs et pose). Les contrôles : `tests/stamp.test.ts` et `e2e/grille.mjs`, qui vérifie le mot, que le tampon tient dans l'écran au-dessus de la carte et qu'il s'en va au trou suivant.
 
+## Les ciels peints (v1.7)
+
+Chacun des quatre mondes (verger, dunes, baie de nuit, glacier) a maintenant son ciel peint en papier découpé, au lieu du dégradé dessiné par le code. Le milieu de chaque image reste dégagé pour l'île du trou ; les détails (îles volantes, lune, phare, méduses, aurore) sont repoussés vers les bords. Les images sont dans `public/ciel/` (WebP, 1600 px, moins de 400 Ko, vérifié par `tests/skyart.test.ts`) ; tant qu'une image n'est pas chargée, l'ancien ciel s'affiche.
+
+![Avant / après](docs/captures/ciels-peints-avant-apres.webp)
+
 ## L'appli Android
 
 **Installer sur le téléphone :** ouvrir https://github.com/yankamkevin/kevputt/releases/latest/download/kevputt.apk depuis le téléphone, puis ouvrir le fichier téléchargé et autoriser l'installation.

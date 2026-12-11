@@ -95,6 +95,14 @@ try {
   if (!(await paused(page))) await back();
   await until(page, 'pause avant de quitter', () => !!document.querySelector('[data-testid=quit]'), 8000);
   await tapOn(page, '[data-testid=quit]');
+  // Juste après le retour en portrait, l'émulateur logiciel peut avaler le toucher pendant que
+  // l'écran se redessine : un second toucher, comme le ferait un joueur, avant de conclure.
+  const titled = await page.waitForFunction(() => document.body.dataset.screen === 'title', null, { timeout: 8000 }).then(() => true, () => false);
+  if (!titled) {
+    console.log('      toucher « Quitter » sans effet (écran encore en rotation) : second toucher');
+    await sleep(1500);
+    if (await page.evaluate(() => !!document.querySelector('[data-testid=quit]'))) await tapOn(page, '[data-testid=quit]');
+  }
   await until(page, 'retour au titre depuis la partie', () => document.body.dataset.screen === 'title', 15000);
   await sleep(800);
   await back();
