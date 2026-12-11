@@ -1,6 +1,6 @@
 import { fromAngle, type Vec } from '../core/vec';
-import type { WorldId } from '../course/types';
-import { zoneAt, type CompiledHole } from '../physics/compile';
+import type { HoleDef, WorldId } from '../course/types';
+import { compileHole, zoneAt, type CompiledHole } from '../physics/compile';
 import { BALL_R } from '../physics/constants';
 import { renderBackground } from './background';
 import { skyVersion } from './skyart';
@@ -8,6 +8,7 @@ import { Camera } from './camera';
 import { disc, pathPoly } from './draw';
 import { Fx } from './fx';
 import { trailWidth } from './director';
+import { cortege, echelle, etiquette, flotte, type Place, type Rang } from './cortege';
 import type { Ctx2D } from './paper';
 import { ISLAND_MARGIN, renderIsland } from './island';
 import { drawBall, drawBumper, drawFlag, drawPortal, drawSlider, drawSpinner, drawStar } from './props';
@@ -49,6 +50,12 @@ export class Scene {
   private dpr = 1;
   /** Plafond de résolution (qualité mobile). */
   maxDpr = 2;
+  /** Îles voisines du cortège (paysage) et leurs rendus en cache. */
+  private voisins: { def: HoleDef; rang: Rang }[] = [];
+  private voisinsCache = new Map<string, { img: HTMLCanvasElement; s: number }>();
+  /** Places du cortège à la dernière image (lues par play.ts et les tests). */
+  places: Place[] = [];
+  reduit = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.g = canvas.getContext('2d', { alpha: false })!;
@@ -62,6 +69,18 @@ export class Scene {
     this.cam.setHole(h.def.size.w, h.def.size.h);
   }
 
+  /** Trou joué et trous à venir, qui flottent sur les côtés en paysage. */
+  setVoisins(v: { def: HoleDef; rang: Rang }[]): void {
+    this.voisins = v;
+  }
+
+  /** Bornes du green à l'écran, sans zoom de réalisation ni secousse. */
+  ileBornes(): { x0: number; x1: number } {
+    const c = this.cam;
+    const w = this.hole?.def.size.w ?? 360;
+    return { x0: c.viewW / 2 - c.x * c.scale, x1: c.viewW / 2 + (w - c.x) * c.scale };
+  }
+
   resize(w: number, h: number, devicePixelRatio: number): void {
     this.dpr = Math.min(this.maxDpr, Math.max(1, devicePixelRatio));
     this.canvas.width = Math.round(w * this.dpr);
@@ -71,6 +90,7 @@ export class Scene {
     this.cam.resize(w, h);
     this.island = null;
     this.bg = null;
+    this.voisinsCache.clear();
   }
 
   private ensureCaches(): void {
@@ -94,6 +114,7 @@ export class Scene {
     const cam = this.cam;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.bg!, 0, 0);
+    this.drawCortege(s.t);
     const o = cam.toScreen({ x: 0, y: 0 });
     const k = cam.scale * cam.zoom * this.dpr;
     g.setTransform(k, 0, 0, k, o.x * this.dpr, o.y * this.dpr);
@@ -123,6 +144,63 @@ export class Scene {
     for (const sp of def.spinners) drawSpinner(g, sp, s.t, this.pal);
     drawFlag(g, def.cup, s.t, this.pal, Math.min(1, s.sink * 1.4));
     this.fx.draw(g);
+  }
+
+  /** Les îles voisines flottent dans les côtés libres, chacune avec son drapeau et son numéro. */
+  private drawCortege(t: number): void {
+    const cam = this.cam;
+    const { x0, x1 } = this.ileBornes();
+    const avant = this.voisins.some((v) => v.rang < 0) ? 1 : 0;
+    const apres = this.voisins.filter((v) => v.rang > 0).length;
+    this.places = this.voisins.length ? cortege(cam.viewW, cam.viewH, x0, x1, cam.topPad, avant, apres) : [];
+    const g = this.g;
+    const d = this.dpr;
+    for (const p of this.places) {
+      const v = this.voisins.find((x) => x.rang === p.rang);
+      if (!v) continue;
+      const def = v.def;
+      const sc = echelle(p, def.size.w, def.size.h);
+      const key = `${def.id}@${(sc * d).toFixed(3)}`;
+      let c = this.voisinsCache.get(key);
+      if (!c) {
+        c = { img: renderIsland(compileHole(def), PALETTES[def.world], sc * d), s: sc * d };
+        this.voisinsCache.set(key, c);
+      }
+      const y = p.y + flotte(t, p.rang, this.reduit);
+      g.save();
+      g.globalAlpha = p.alpha;
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.translate(p.x, y);
+      g.rotate(p.rot + (this.reduit ? 0 : Math.sin(t * 0.5 + p.rang) * 0.012));
+      g.drawImage(c.img, -(def.size.w / 2 + ISLAND_MARGIN) * sc, -(def.size.h / 2 + ISLAND_MARGIN) * sc, c.img.width / d, c.img.height / d);
+      g.save();
+      g.scale(sc, sc);
+      g.translate(-def.size.w / 2, -def.size.h / 2);
+      drawFlag(g, def.cup, t + p.rang, PALETTES[def.world], 0);
+      g.restore();
+      g.rotate(-p.rot);
+      this.drawEtiquette(etiquette(def.num, p.rang), (def.size.h / 2) * sc + 26, p.rang < 0, p.x, cam.viewW);
+      g.restore();
+    }
+  }
+
+  private drawEtiquette(txt: string, dy: number, joue: boolean, x: number, viewW: number): void {
+    const g = this.g;
+    g.font = "600 15px 'Fredoka', sans-serif";
+    const w = g.measureText(txt).width + 22;
+    // L'étiquette reste entière dans l'écran, même pour une île posée près du bord.
+    g.translate(Math.max(w / 2 + 8, Math.min(viewW - w / 2 - 8, x)) - x, 0);
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(70,40,30,0.18)';
+    roundRect(g, -w / 2 + 2, dy - 14 + 3, w, 28, 14);
+    g.fill();
+    g.fillStyle = '#fff7e8';
+    roundRect(g, -w / 2, dy - 14, w, 28, 14);
+    g.fill();
+    g.fillStyle = joue ? '#3f7d3a' : '#3b2a22';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(txt, 0, dy + 1);
   }
 
   private drawChevrons(poly: Vec[], dir: Vec, t: number, strong: boolean): void {
@@ -251,4 +329,14 @@ function drawTrail(g: Ctx2D, trail: Vec[], ball: Vec): void {
     g.stroke();
   }
   g.restore();
+}
+
+function roundRect(g: Ctx2D, x: number, y: number, w: number, h: number, r: number): void {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
 }

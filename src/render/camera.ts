@@ -1,5 +1,8 @@
 import { clamp, lerp, type Vec } from '../core/vec';
 
+/** Hauteur de green (unités du monde) visible au minimum en paysage. */
+export const VUE_PAYSAGE = 380;
+
 /**
  * Caméra : échelle « ajuster à la largeur » et suivi vertical en douceur.
  * La vue entière du trou reste accessible (zoom arrière) pour lire le parcours.
@@ -41,7 +44,10 @@ export class Camera {
     // On montre le trou entier quand c'est lisible, sinon on suit la balle.
     const sh = usableH / (this.holeH + 60);
     const capped = Math.min(sw, 1.5);
-    return Math.min(capped, Math.max(sh, capped * 0.85));
+    // Téléphone en paysage : on garde au moins ~380 unités de hauteur à l'écran, sinon on ne voit
+    // qu'un bout du green et les côtés restent trop étroits pour le cortège et la carte du trou.
+    const plancher = this.viewW >= this.viewH * 1.15 ? Math.min(capped * 0.85, usableH / VUE_PAYSAGE) : capped * 0.85;
+    return Math.min(capped, Math.max(sh, plancher));
   }
 
   /** Point à suivre ; `snap` pour se placer sans transition. */

@@ -1,5 +1,6 @@
 import { Caddie } from '../bot/caddie';
 import { holeById } from '../course/course';
+import { carteCote } from '../render/cortege';
 import { dist, type Vec } from '../core/vec';
 import { AimController, type AimInput } from '../input/aim';
 import { previewPath } from '../physics/sim';
@@ -70,6 +71,7 @@ export class PlayScreen {
     this.root = h('div', { class: 'layer' }, this.canvas, this.hud, this.layer);
     this.scene = new Scene(this.canvas);
     this.scene.maxDpr = app.save.settings.quality === 'basse' ? 1 : app.save.settings.quality === 'haute' ? 2.5 : 2;
+    this.scene.reduit = this.reduced;
     this.aim = new AimController(this.canvas);
     this.aim.onShoot = (a) => this.shoot(a);
     this.aim.onAimStart = () => this.app.audio.unlock();
@@ -98,6 +100,11 @@ export class PlayScreen {
   private beginHole(): void {
     const def = currentHole(this.state);
     this.scene.setHole(compiledHole(def));
+    const ids = this.state.config.holeIds;
+    const i = this.state.holeIndex;
+    this.scene.setVoisins(
+      ([-1, 1, 2] as const).filter((r) => ids[i + r] !== undefined).map((rang) => ({ def: holeById(ids[i + rang]!), rang })),
+    );
     this.scene.cam.overview = false;
     this.sink = 0;
     this.endWait = 0;
@@ -137,6 +144,7 @@ export class PlayScreen {
       ),
     );
     this.layer.append(b);
+    this.placeBanner(b);
     // Disparaît tout seul, ou dès que le joueur pose le doigt pour viser.
     const hide = (): void => {
       b.classList.add('gone');
@@ -145,6 +153,20 @@ export class PlayScreen {
     };
     this.canvas.addEventListener('pointerdown', hide);
     setTimeout(hide, this.app.save.settings.calm ? 1600 : 3200);
+  }
+
+  /** Diagnostic des tests : îles du cortège affichées et bornes du green. */
+  cortege(): { rangs: number[]; ileX0: number; ileX1: number } {
+    const b = this.scene.ileBornes();
+    return { rangs: this.scene.places.map((p) => p.rang), ileX0: b.x0, ileX1: b.x1 };
+  }
+
+  /** En paysage, la carte du trou se range dans le côté gauche pour ne plus cacher le drapeau. */
+  private placeBanner(b: HTMLElement): void {
+    const cam = this.scene.cam;
+    const cote = cam.viewW >= cam.viewH * 1.15 ? carteCote(this.scene.ileBornes().x0, cam.topPad) : null;
+    b.classList.toggle('cote', !!cote);
+    if (cote) Object.assign(b.style, { left: `${cote.left}px`, top: `${cote.top}px`, width: `${cote.width}px` });
   }
 
   private renderHud(): void {

@@ -134,6 +134,9 @@ async function main() {
   await click(page, 'play-grand');
   await waitScreen(page, 'play');
   await page.evaluate(() => window.__kevputt.setSpeed(4));
+  // En portrait, pas de place sur les côtés : pas de cortège, la carte du trou reste centrée en haut.
+  const cortPortrait = await page.evaluate(() => window.__kevputt.cortege());
+  if (cortPortrait.rangs.length) fail(`portrait : cortège inattendu ${JSON.stringify(cortPortrait.rangs)}`);
   const snaps = { 1: '04_trou1', 5: '05_trou5', 7: '06_trou7', 10: '07_trou10', 13: '08_trou13', 14: '09_trou14', 18: '10_trou18' };
   for (let hole = 1; hole <= 18; hole++) {
     for (let p = 0; p < 2; p++) {
@@ -201,6 +204,12 @@ async function main() {
   const fps = await page.evaluate(() => window.__kevputt.fps());
   log(`images/s en paysage : ${fps.toFixed(0)}`);
   await shot(page, '15_paysage');
+  // Cortège : les trous 2 et 3 flottent à droite ; la carte du trou, rangée à gauche, ne cache plus le green.
+  const cort = await page.evaluate(() => window.__kevputt.cortege());
+  if (JSON.stringify(cort.rangs) !== '[1,2]') fail(`paysage : cortège attendu [1,2], obtenu ${JSON.stringify(cort.rangs)}`);
+  const carte = await page.locator('[data-testid=banner]').boundingBox();
+  if (carte && carte.x + carte.width > cort.ileX0 - 8) fail(`paysage : la carte du trou chevauche le green (${(carte.x + carte.width).toFixed(0)} > ${cort.ileX0.toFixed(0)})`);
+  log(`cortège en paysage : îles ${cort.rangs.join(', ')} ; carte du trou ${carte ? 'à gauche du green' : 'déjà repliée'}`);
 
   if (errors.length) fail(`erreurs console : ${errors.join(' | ')}`);
   await browser.close();

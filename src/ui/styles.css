@@ -143,6 +143,10 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight
 .banner { position: absolute; left: 50%; top: calc(74px + var(--safe-top)); transform: translateX(-50%); text-align: center; pointer-events: none; width: min(92vw, 400px); transition: opacity 0.25s; }
 .banner .card { padding: 10px 14px; }
 .banner.gone { opacity: 0; }
+.banner.cote { transform: none; text-align: left; }
+.banner.cote .card { animation: glisse 0.5s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes glisse { from { opacity: 0; transform: translateX(-28px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .banner.cote .card { animation: none; } }
 .banner .card { animation: pop 0.45s ease both; }
 .banner h2 { font-size: 24px; }
 .banner .meta { font: 600 15px 'Fredoka'; color: var(--accent-ink); }
