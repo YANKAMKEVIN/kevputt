@@ -23,6 +23,7 @@ declare global {
       director: () => { suspense: number; maxSuspense: number; zoom: number; trail: number; punch: number } | null;
       starsLanded: () => number;
       hole: () => HoleDef | null;
+      cortege: () => { rangs: number[]; ileX0: number; ileX1: number };
     };
   }
 }
@@ -42,5 +43,6 @@ window.__kevputt = {
   director: () => app.play?.director() ?? null,
   starsLanded: () => starStats.landed,
   hole: () => (app.play ? currentHole(app.play.state) : null),
+  cortege: () => app.play?.cortege() ?? { rangs: [], ileX0: 0, ileX1: 0 },
 };
 initNatif(app);
