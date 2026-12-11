@@ -2,6 +2,7 @@ import { WORLDS } from '../course/course';
 import type { HoleDef, WorldId } from '../course/types';
 import { compiledHole } from '../game/round';
 import { renderBackground } from '../render/background';
+import { skyVersion } from '../render/skyart';
 import { ISLAND_MARGIN, renderIsland } from '../render/island';
 import { drawFlag } from '../render/props';
 import { PALETTES } from '../render/theme';
@@ -38,7 +39,7 @@ export function titleArt(canvas: HTMLCanvasElement, w: number, hgt: number, t: n
     canvas.height = Math.round(hgt * dpr);
   }
   const g = canvas.getContext('2d')!;
-  const key = `${w}x${hgt}`;
+  const key = `${w}x${hgt}:${skyVersion()}`;
   let cache = titleCache.get(key);
   if (!cache) {
     cache = {
