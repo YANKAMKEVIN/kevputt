@@ -111,10 +111,10 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          # Écran réduit (720 × 1600 au lieu de 1080 × 2400) : 2,25 fois moins de pixels à peindre
-          # pour SwiftShader. En pleine taille, l'émulateur logiciel s'arrêtait sous la charge
-          # juste après la mesure de cadence (décembre 2026, même sur main).
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -camera-back none
+          # Rendu logiciel dans Android (-gpu guest) : avec swiftshader_indirect, le rendu côté hôte
+          # de l'émulateur 37.3 plantait (crashdata) pendant la partie, même sur main (décembre 2026).
+          # Écran réduit (720 × 1600) : 2,25 fois moins de pixels à peindre en logiciel.
           script: |
             adb shell wm size 720x1600
             adb shell wm density 280
