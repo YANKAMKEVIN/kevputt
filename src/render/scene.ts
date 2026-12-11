@@ -3,6 +3,7 @@ import type { WorldId } from '../course/types';
 import { zoneAt, type CompiledHole } from '../physics/compile';
 import { BALL_R } from '../physics/constants';
 import { renderBackground } from './background';
+import { skyVersion } from './skyart';
 import { Camera } from './camera';
 import { disc, pathPoly } from './draw';
 import { Fx } from './fx';
@@ -73,7 +74,7 @@ export class Scene {
   }
 
   private ensureCaches(): void {
-    const key = `${this.world}:${this.cam.viewW}x${this.cam.viewH}@${this.dpr}`;
+    const key = `${this.world}:${this.cam.viewW}x${this.cam.viewH}@${this.dpr}:${skyVersion()}`;
     if (!this.bg || this.bgKey !== key) {
       this.bg = renderBackground(this.world, this.pal, this.cam.viewW, this.cam.viewH, this.dpr);
       this.bgKey = key;

@@ -8,6 +8,7 @@ import './ui/styles.css';
 import { App } from './game/app';
 import type { RoundState } from './game/round';
 import { initNatif } from './native/natif';
+import { loadSkies } from './render/skyart';
 import { starStats } from './ui/starflight';
 import { currentHole } from './game/round';
 import type { HoleDef } from './course/types';
@@ -27,6 +28,7 @@ declare global {
   }
 }
 
+loadSkies(import.meta.env.BASE_URL);
 const app = new App(document.getElementById('app')!);
 app.showTitle();
 

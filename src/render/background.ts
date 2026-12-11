@@ -2,6 +2,7 @@ import { rng } from '../core/rng';
 import type { WorldId } from '../course/types';
 import { disc, shade } from './draw';
 import { applyGrain, makeCanvas, type Ctx2D } from './paper';
+import { coverRect, paintedSky } from './skyart';
 import type { Palette } from './theme';
 
 /**
@@ -12,6 +13,12 @@ export function renderBackground(world: WorldId, pal: Palette, w: number, h: num
   const c = makeCanvas(w * dpr, h * dpr);
   const g = c.getContext('2d')!;
   g.scale(dpr, dpr);
+  const art = paintedSky(world);
+  if (art) {
+    const r = coverRect(art.width, art.height, w, h);
+    g.drawImage(art, r.x, r.y, r.w, r.h);
+    return c;
+  }
   const sky = g.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, pal.skyTop);
   sky.addColorStop(1, pal.skyBottom);
